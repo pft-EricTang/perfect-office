@@ -1096,11 +1096,11 @@ AR.cv.addEventListener('pointerdown',e=>{e.preventDefault();if(AR.g&&AR.g.click)
 addEventListener('keydown',e=>{if(!AR.open)return;if(e.code==='Escape'){arClose();return}AR.keys[e.code]=1;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(AR.g&&AR.g.key)AR.g.key(e.code)},true);
 addEventListener('keyup',e=>{AR.keys[e.code]=0},true)})();
 const ARG=[
- {id:'race',ico:'🚗',n:'街頭飆車',s:'躲車、撿鈔票、甩掉通緝（類 GTA）',c:'#ff7a3d'},
- {id:'zomb',ico:'🧟',n:'老宅求生',s:'子彈有限，守住走廊（類 惡靈古堡）',c:'#3b8f5a'},
- {id:'star',ico:'🌟',n:'星途',s:'排 12 個行程，通過選秀（類 明星志願）',c:'#e85d9a'},
- {id:'rpg',ico:'⚔️',n:'御劍除妖',s:'回合制戰鬥，法力要省著用（類 仙劍）',c:'#4a6fd8'},
- {id:'fog',ico:'🔦',n:'迷霧小鎮',s:'手電筒走迷宮，找鑰匙逃出去（類 沉默之丘）',c:'#5b6670'}];
+ {id:'race',ico:'🚗',n:'GTA 6',s:'街頭飆車：躲車、撿鈔票、甩掉通緝',c:'#ff7a3d'},
+ {id:'zomb',ico:'🧟',n:'惡靈古堡',s:'老宅求生：子彈有限，守住走廊',c:'#3b8f5a'},
+ {id:'star',ico:'🌟',n:'明星志願',s:'排 12 個行程，通過選秀出道',c:'#e85d9a'},
+ {id:'rpg',ico:'⚔️',n:'仙劍奇俠傳',s:'御劍除妖：回合制戰鬥，法力要省著用',c:'#4a6fd8'},
+ {id:'fog',ico:'🔦',n:'沉默之丘',s:'迷霧小鎮：手電筒走迷宮，找鑰匙逃出去',c:'#5b6670'}];
 function arOpen(){if(AR.open)return;AR.open=true;$('arc').style.display='flex';arMenu()}
 function arClose(){AR.open=false;cancelAnimationFrame(AR.raf);AR.g=null;$('arc').style.display='none';}
 function arMenu(){AR.g=null;cancelAnimationFrame(AR.raf);$('arMenu').style.display='grid';AR.cv.style.display='none';$('arBack').style.display='none';$('arTitle').textContent='🎮 偷打遊戲　選一個吧';$('arHint').textContent='每款每天前 3 次有金幣獎勵。按 Esc 或「老闆來了」快速關閉！';
