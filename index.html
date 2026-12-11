@@ -144,13 +144,13 @@ function buildChar(L,dept){
  const shirtC={shirt:0xffffff,suit:0x2f3a52,hoodie:dc}[L.outfit]||0xffffff;
  const pantsC=0x3a4256;
  /* 腿 */
- const mkLeg=s=>{const g=new THREE.Group();g.position.set(s*.2,.58,0);g.add(mk(G.cap(.15,.28),(sp==='penguin'||sp==='pigeon')?(sp==='pigeon'?0xe0707a:0xffa63d):pantsC,0,-.25,0));g.add(mk(G.sph,(sp==='penguin'||sp==='pigeon')?(sp==='pigeon'?0xe0707a:0xffa63d):0x222222,0,-.52,.07,.17,.1,.25));rig.add(g);return g};
+ const mkLeg=s=>{const g=new THREE.Group();g.position.set(s*.2,.58,0);g.add(mk(G.cap(.15,.28),sp==='penguin'?0x2a2f3a:(sp==='pigeon'?0xe0707a:pantsC),0,-.25,0));g.add(sp==='penguin'?mk(G.sph,0xffa63d,0,-.52,.12,.24,.07,.34):mk(G.sph,sp==='pigeon'?0xe0707a:0x222222,0,-.52,.07,.17,.1,.25));rig.add(g);return g};
  P.legL=mkLeg(-1);P.legR=mkLeg(1);
  /* 軀幹 */
  const torso=new THREE.Group();torso.position.y=.58;rig.add(torso);P.torso=torso;
  const bc=sp==='penguin'?0x2a2f3a:sp==='pigeon'?0x8d95a3:shirtC;
  torso.add(mk(G.cap(.4,.28),bc,0,.35,0));
- if(sp==='penguin')torso.add(mk(G.sph,0xffffff,0,.33,.18,.34,.42,.28));
+ if(sp==='penguin'){torso.add(mk(G.sph,0xffffff,0,.4,.16,.4,.58,.3))}
  if(sp==='pigeon')torso.add(mk(G.sph,0xc9cfd9,0,.33,.18,.34,.42,.28));
  if(L.outfit==='shirt'||L.outfit==='suit'){torso.add(mk(G.box(.13,.42,.07),dc,0,.44,.38));torso.add(mk(G.box(.2,.09,.07),dc,0,.67,.36))}
  if(L.outfit==='suit'){ar(torso,mk(G.box(.14,.34,.05),0xffffff,-.14,.5,.38),.25);ar(torso,mk(G.box(.14,.34,.05),0xffffff,.14,.5,.38),-.25)}
@@ -158,7 +158,7 @@ function buildChar(L,dept){
  /* 名牌別在胸前（部門色） */
  torso.add(mk(G.box(.2,.12,.04),0xffffff,.22,.42,.4));torso.add(mk(G.box(.2,.04,.05),dc,.22,.47,.41));
  /* 手臂 */
- const mkArm=s=>{const g=new THREE.Group();g.position.set(s*.5,.88,0);g.add(mk(G.cap(.11,.3),sp==='penguin'?0x2a2f3a:sp==='pigeon'?0x7a8290:(L.outfit==='suit'?0x2f3a52:shirtC),0,-.22,0));g.add(mk(G.sph,sp==='human'?fur:(sp==='penguin'?0x2a2f3a:sp==='pigeon'?0x7a8290:fur),0,-.5,0,.13,.13,.13));torso.add(g);return g};
+ const mkArm=s=>{const g=new THREE.Group();g.position.set(s*.5,.88,0);g.add(sp==='penguin'?mk(G.sph,0x2a2f3a,s*.06,-.3,0,.08,.38,.2):mk(G.cap(.11,.3),sp==='penguin'?0x2a2f3a:sp==='pigeon'?0x7a8290:(L.outfit==='suit'?0x2f3a52:shirtC),0,-.22,0));if(sp!=='penguin')g.add(mk(G.sph,sp==='human'?fur:(sp==='penguin'?0x2a2f3a:sp==='pigeon'?0x7a8290:fur),0,-.5,0,.13,.13,.13));torso.add(g);return g};
  P.armL=mkArm(-1);P.armR=mkArm(1);
  /* 杯子（喝東西動作用） */
  const cup=new THREE.Group();cup.add(mk(G.cap(.07,.1),0xffffff,0,0,0));cup.add(mk(G.box(.16,.04,.16),0x7a4a2a,0,.08,0));cup.position.set(0,-.55,.1);cup.visible=false;P.armR.add(cup);P.cup=cup;
@@ -188,7 +188,7 @@ function buildChar(L,dept){
   hg.add(mk(G.sph,0xffb3c1,0,-.03,ez+.05,.05,.035,.03))}
  if(sp==='bear'){[-1,1].forEach(s=>hg.add(mk(G.sph,fur,s*.38,.44*fs[1],0,.17,.17,.13)));
   hg.add(mk(G.sph,0xf3dcc0,0,-.12,ez-.02,.22,.17,.15));hg.add(mk(G.sph,0x222222,0,-.05,ez+.12,.07,.05,.05))}
- if(sp==='penguin'){const b=mk(G.cone(.1,.2),0xffa63d,0,-.04,ez+.1);b.rotation.x=Math.PI/2;hg.add(b);hg.add(mk(G.sph,0xffffff,0,-.06,ez-.2,.42*fs[0],.36,.2));[-1,1].forEach(s=>hg.add(mk(G.sph,0xff9aa8,s*.33*fs[0],-.12,ez-.03,.09,.055,.03)))}
+ if(sp==='penguin'){const b=mk(G.cone(.14,.28),0xffb02e,0,-.07,ez+.1);b.rotation.x=Math.PI/2;hg.add(b);const lb=mk(G.sph,0xf09a10,0,-.17,ez+.0,.1,.04,.12);hg.add(lb);[-1,1].forEach(s=>{hg.add(mk(G.sph,0xffffff,s*.22*fs[0],.0,ez-.17,.24*fs[0],.3*fs[1],.12));hg.add(mk(G.sph,0xff9aa8,s*.34*fs[0],-.1,ez-.1,.08,.05,.03))});hg.add(mk(G.sph,0xffffff,0,-.16,ez-.17,.16,.12,.1))}
  if(sp==='pigeon'){const b=mk(G.cone(.07,.2),0xf2c14e,0,-.03,ez+.1);b.rotation.x=Math.PI/2;hg.add(b);hg.add(mk(G.sph,0xffffff,0,.02,ez+.1,.07,.04,.04));
   hg.add(mk(G.sph,0x2e9d8a,0,-.5,.12,.4,.16,.34));hg.add(mk(G.sph,0xa05cc8,0,-.54,.18,.3,.1,.26));
   [-1,1].forEach(s=>hg.add(mk(G.sph,0xff7a3d,s*.2*fs[0],.05,ez-.01,.1,.12,.04)))}
