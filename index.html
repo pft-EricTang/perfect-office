@@ -393,7 +393,9 @@ function buildWorld(canvas){
  /* 互動點 */
  const I=WORLD.inter;
  I.push({id:'coffee',x:-12.6,z:-12.2,r:1.5,ico:'☕',txt:'泡咖啡'},{id:'water',x:-16.2,z:-12.2,r:1.4,ico:'💧',txt:'喝水'},{id:'snack',x:-10.6,z:-12.2,r:1.4,ico:'🍪',txt:'買零食 $5'},
-  {id:'sofa',x:-1.5,z:-11.4,r:1.7,ico:'🛋',txt:'坐沙發休息'},{id:'tree',x:-8.2,z:-8.2,r:1.8,ico:'🎄',txt:'欣賞聖誕樹'},{id:'club',x:-10.1,z:-8.2,r:1.6,ico:'🏏',txt:'拿棍棒'});
+  {id:'sofa',x:-1.5,z:-11.4,r:1.7,ico:'🛋',txt:'坐沙發休息'},{id:'tree',x:-8.2,z:-8.2,r:1.8,ico:'🎄',txt:'欣賞聖誕樹'},{id:'club',x:-10.1,z:-8.2,r:1.6,ico:'🏏',txt:'拿棍棒'},{id:'mono',x:1.5,z:-8.4,r:2.3,ico:'🎲',txt:'玩大富翁'});
+ /* 大富翁桌 */
+ {const bx0=1.5,bz0=-8.4;cyl(1.0,.08,0x2b8a5a,bx0,.95,bz0);cyl(.12,.95,0x555555,bx0,0,bz0,true);cyl(.5,.05,0x555555,bx0,0,bz0);bx(1.1,.04,1.1,0xfff3c4,bx0,1.01,bz0);bx(1.1,.05,.1,0xe63946,bx0,1.03,bz0-.5);bx(.1,.05,1.1,0x5bc0eb,bx0-.5,1.03,bz0);bx(.34,.34,.34,0xffffff,bx0+.2,1.2,bz0+.1);for(const a of[0,1.57,3.14,4.71]){cyl(.3,.06,0xd62839,bx0+Math.cos(a)*1.45,.5,bz0+Math.sin(a)*1.45);cyl(.04,.5,0x666666,bx0+Math.cos(a)*1.45,0,bz0+Math.sin(a)*1.45,true)}}
  /* 高亮圈 */
  const ring=new THREE.Mesh(new THREE.RingGeometry(.75,1.0,40),new THREE.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.9,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=15;ring.visible=false;scene.add(ring);WORLD.ring=ring;
  resizeWorld();window.addEventListener('resize',resizeWorld)}
@@ -623,7 +625,7 @@ function hostHi(c,m){if(c.pid!=null){const p=PL[c.pid];if(p){p.nm=String(m.nm||'
  if(id<0){c.send({t:'full'});return}c.pid=id;H.conn[id]=c;
  const p=PL[id]={id,nm:String(m.nm||'同事').slice(0,10),look:m.look,dept:m.dept,x:+m.x||0,z:+m.z||11,r:+m.r||0,st:'idle',t0:nowS()};p.lx=p.x;p.lz=p.z;p.lr=p.r;p.lst='idle';mkActor(p);
  c.send({t:'you',id});hostRoster();bcast({t:'ev',k:'join',nm:p.nm})}
-function hostDrop(c){if(c.pid==null)return;const id=c.pid,p=PL[id];if(p){bcast({t:'ev',k:'leave',nm:p.nm});dropActor(p);delete PL[id]}delete H.conn[id];delete H.holding[id];hostRoster()}
+function hostDrop(c){if(c.pid==null)return;const id=c.pid,p=PL[id];if(p){bcast({t:'ev',k:'leave',nm:p.nm});dropActor(p);delete PL[id]}delete H.conn[id];delete H.holding[id];if(typeof monoLeave==='function')monoLeave(id);hostRoster()}
 function hostRoster(){bcast({t:'ro',l:Object.values(PL).map(p=>[p.id,p.nm,p.look,p.dept])})}
 /* ===== 房主：處理玩家訊息 ===== */
 function hostHandle(id,m){const p=PL[id];if(!p)return;const now=Date.now();
@@ -634,7 +636,8 @@ function hostHandle(id,m){const p=PL[id];if(!p)return;const now=Date.now();
   case 'gr':if(H.gch&&H.gch.who.includes(id)&&now<=H.gch.until+800)H.gch.ok[id]=1;break;
   case 'catch':hostCatch(id,m.v);break;
   case 'club':if(H.clubsLeft>0&&!H.holding[id]){H.clubsLeft--;H.holding[id]=1;sendTo(id,{t:'clubok'})}break;
-  case 'talk':hostTalk(id,m.n);break}}
+  case 'talk':hostTalk(id,m.n);break;
+  case 'mono':monoHandle(id,m);break}}
 function hostPunch(aid,club){const A=PL[aid];if(!A)return;const now=Date.now();if(H.pcd[aid]&&now-H.pcd[aid]<420)return;H.pcd[aid]=now;
  const a=lp(A),cl=club&&H.holding[aid],R=cl?2.9:2.2,cone=(x,z)=>{const dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz);if(d>R)return false;if(d<.5)return true;return Math.abs(angDiff(a.r,Math.atan2(dx,dz)))<1.1};
  for(const id in PL){if(+id===aid)continue;const B=PL[id],b=lp(B);if(b.st==='down'||(B.inv&&B.inv>now))continue;if(cone(b.x,b.z)){B.inv=now+2800;sendTo(+id,{t:'hit',a:aid});bcast({t:'ev',k:'hit',v:+id,a:aid,x:b.x,z:b.z,cl:cl?1:0})}}
@@ -713,6 +716,7 @@ function onMsg(m){if(!m||!m.t)return;switch(m.t){
  case 'soc':dailyAdd('social');break;
  case 'gc':S.gch={until:nowS()+m.ms/1000,id:m.id,done:false};snd('alarm');break;
  case 'gres':if(S.gch)S.gch.done=true;$('gch').className='';if(m.ok){gain({rel:{boss:4},xp:10,coin:15,imp:2,txt:'👔 打招呼成功！王總很滿意'});dailyAdd('greet');snd('coin')}else{gain({rel:{boss:-3},mood:-10,imp:-3,txt:'😬 沒打招呼，印象 −3'});snd('err')}S.gch=null;break;
+ case 'mono':mcMsg(m);break;
  case 'clubok':ME.club=true;toast('🏏 拿到棍棒了！衝去會議室！',2600);snd('whack');break;
  case 'clubend':ME.club=false;break;
  case 'ev':onEv(m);break}}
@@ -748,6 +752,7 @@ function emote(st){const now=nowS();if(ME.seat||ME.st==='down'||ME.busy>now)retu
 function drinkAnim(sec){const now=nowS();setSt(ME,'drink',now);ME.busy=now+(sec||2.2);pushState(now,true)}
 const cdOk=(k,s)=>{const now=nowS();if(now<(S.cd[k]||0))return false;S.cd[k]=now+s;return true};
 const IFN={
+ mono:()=>mcOpen(),
  coffee(){if(!cdOk('coffee',6))return;ME.r=Math.PI;drinkAnim();snd('sip');gain({energy:35,mood:5});floatEmoji(ME.x,4.4,ME.z,'☕',2.2,1.6);dailyAdd('coffee')},
  water(){if(!cdOk('water',5))return;ME.r=Math.PI;drinkAnim(1.8);snd('sip');gain({energy:10,mood:2});floatEmoji(ME.x,4.4,ME.z,'💧',2.2,1.4)},
  snack(){if(PROF.coins<5){toast('💸 金幣不夠（零食 $5）');snd('err');return}if(!cdOk('snack',4))return;ME.r=Math.PI;drinkAnim(1.8);snd('coin');gain({coin:-5,mood:18});floatEmoji(ME.x,4.4,ME.z,'🍪',2.2,1.4);dailyAdd('snack')},
@@ -824,6 +829,228 @@ function frame(dt,now){
 let lastT=0;function tick(t){requestAnimationFrame(tick);const now=t/1000,dt=Math.min(.1,now-lastT||.016);lastT=now;
  try{frame(dt,now)}catch(e){console.error(e)}if(prev.on)prevRender(now)}
 
+/* ===================== 辦公室大富翁 ===================== */
+const MCOL=['#e63946','#2a9d8f','#f4a261','#6c5ce7'];
+const MGRP={a:'#9b6b43',b:'#5bc0eb',c:'#e87aa6',d:'#f2994a',e:'#d62839'};
+const MT=[
+ {k:'start',n:'上班打卡',ico:'🏢'},
+ {k:'land',g:'a',n:'影印機巷',p:600},{k:'land',g:'a',n:'碎紙機路',p:700},
+ {k:'chance',n:'機會',ico:'❓'},
+ {k:'land',g:'b',n:'茶水間街',p:1000},{k:'util',n:'電力公司',p:1500,ico:'💡'},{k:'land',g:'b',n:'咖啡因大道',p:1100},
+ {k:'jail',n:'會議室(探視)',ico:'🗓️'},
+ {k:'land',g:'b',n:'飲水機巷',p:1200},{k:'station',n:'電梯口',p:2000,ico:'🛗'},
+ {k:'land',g:'c',n:'會議室路',p:1400},{k:'tax',n:'加班稅',ico:'💸',amt:1000},{k:'land',g:'c',n:'簡報大道',p:1500},
+ {k:'chance',n:'命運',ico:'🎴'},
+ {k:'park',n:'茶水間休息',ico:'☕'},
+ {k:'land',g:'c',n:'白板街',p:1600},{k:'util',n:'網路公司',p:1500,ico:'📶'},{k:'land',g:'d',n:'加班大道',p:1800},
+ {k:'chance',n:'機會',ico:'❓'},
+ {k:'land',g:'d',n:'報表街',p:1900},{k:'station',n:'逃生梯',p:2000,ico:'🪜'},
+ {k:'gojail',n:'被老闆約談！',ico:'👔'},
+ {k:'land',g:'d',n:'週報巷',p:2000},{k:'tax',n:'所得稅',ico:'🧾',amt:800},
+ {k:'land',g:'e',n:'老闆辦公室路',p:2200},{k:'chance',n:'命運',ico:'🎴'},
+ {k:'land',g:'e',n:'總經理大道',p:2400},{k:'land',g:'e',n:'董事會街',p:2600}];
+const MRENT=[.1,.3,.6,1,1.5,2.2];
+const MCARDS=[
+ {t:'老闆發紅包，收到 $1000',c:1000},{t:'年終獎金！收到 $1500',c:1500},{t:'上班摸魚被抓包，罰 $500',c:-500},
+ {t:'報帳被退件，補單據花了 $800',c:-800},{t:'買的股票大漲，賺 $2000',c:2000},{t:'請全部同事喝飲料，每人付 $300',pa:300},
+ {t:'今天你生日！每位同事送你 $200',ca:200},{t:'直接回到公司打卡，領薪水',mv:0},{t:'被老闆約談，直接去會議室！',jail:1},
+ {t:'抽到「免被約談卡」，可抵擋一次約談',free:1},{t:'電腦壞了，修理費 $600',c:-600},{t:'搭電梯，前進到電梯口',mv:9},
+ {t:'走錯樓層，後退 3 格',back:3},{t:'辦公室整修：每層建築付 $150',rep:150},{t:'統一發票中獎，收到 $500',c:500},
+ {t:'老闆找你報告，前進到董事會街',mv:27},{t:'MSR 卡在主管那裡，停一輪',skip:1}];
+const MBOTS=[['小明','🐶'],['小美','🐰'],['Carol','👩‍💼'],['Kevin','🐻']];
+const mLand=i=>MT[i].k==='land';
+const mCost=i=>Math.floor(MT[i].p*.5);
+/* ---------- 伺服器端（辦公室房主執行） ---------- */
+const MONO={rooms:{},nid:1,timer:0};
+function mlog(g,s){g.log.push(s);if(g.log.length>40)g.log.shift();g.msg=s}
+function mrList(){return Object.values(MONO.rooms).map(r=>({id:r.id,nm:r.nm,seats:r.seats,n:r.mem.length,st:r.st,hn:r.mem.map(m=>PL[m]?PL[m].nm:'?')}))}
+function mrPush(){bcast({t:'mono',k:'rooms',l:mrList()})}
+function mrSnap(r){const o={id:r.id,nm:r.nm,own:r.own,seats:r.seats,st:r.st,mem:r.mem.map(m=>[m,PL[m]?PL[m].nm:'?'])};const g=r.g;
+ if(g)o.g={t:g.t,ps:g.ps,turn:g.turn,ph:g.ph,dice:g.dice,rs:g.rs,round:g.round,max:g.max,log:g.log.slice(-8),msg:g.msg,card:g.card,cs:g.cs,mv:g.mv,win:g.win,pend:g.pend,dbl:g.dbl,sq:g.sq,worth:g.worth};return o}
+function mrSend(r){const s=mrSnap(r);r.mem.forEach(id=>sendTo(id,{t:'mono',k:'room',r:s}))}
+function mrOf(id){for(const k in MONO.rooms)if(MONO.rooms[k].mem.includes(id))return MONO.rooms[k];return null}
+function mIco(id){const p=PL[id];if(!p)return '🙂';if(p.look&&p.look.gender==='bag')return '🛍️';const s=SPECIES.find(x=>x[0]===(p.look&&p.look.sp));return s?s[1]:'🙂'}
+function mgP(id,nm,ico){return{id,nm,ico,cash:15000,pos:0,jail:0,card:0,out:false,skip:0}}
+function mgNew(r){const ps=[];r.mem.forEach(id=>ps.push(mgP(id,PL[id]?PL[id].nm:'?',mIco(id))));let b=0;while(ps.length<r.seats){const B=MBOTS[b++%4];ps.push(mgP(null,B[0],B[1]))}
+ const deck=MCARDS.map((_,i)=>i).sort(()=>Math.random()-.5);
+ r.g={t:MT.map(()=>({o:-1,l:0})),ps,turn:0,ph:'roll',dice:[1,1],rs:0,dbl:0,extra:false,round:1,max:30,log:[],msg:'遊戲開始！第一位玩家請擲骰子',card:'',cs:0,mv:null,win:-1,pend:null,deck,sq:0,until:0,dl:0,bt:0,bb:0};
+ r.st='play';msPh(r.g,'roll')}
+function msPh(g,ph){g.ph=ph;const a=g.ps[g.turn],now=Date.now();g.bt=now+(a.id===null?1000+Math.random()*700:0);g.dl=now+({roll:30000,buy:25000,act:45000}[ph]||0);g.bb=0}
+function msGroupOwned(g,i,o){return MT.every((t,k)=>t.g!==MT[i].g||g.t[k].o===o)}
+function msRent(g,i,dsum){const t=MT[i],s=g.t[i];if(t.k==='land'){let r=Math.floor(t.p*MRENT[s.l]);if(s.l===0&&msGroupOwned(g,i,s.o))r*=2;return r}
+ const n=MT.reduce((a,x,k)=>a+(x.k===t.k&&g.t[k].o===s.o?1:0),0);if(t.k==='station')return 250*n;return dsum*(n>=2?200:80)}
+function msLiq(g,p){const idx=g.ps.indexOf(p);while(p.cash<0){let bi=-1,bl=-1;g.t.forEach((s,k)=>{if(s.o===idx&&s.l>bl){bl=s.l;bi=k}});if(bi<0)break;const s=g.t[bi];if(s.l>0){s.l--;p.cash+=Math.floor(mCost(bi)/2);mlog(g,p.nm+' 賣掉一層建築周轉');}else{p.cash+=Math.floor(MT[bi].p/2);s.o=-1;mlog(g,p.nm+' 賣掉 '+MT[bi].n+' 周轉')}}
+ if(p.cash<0){p.out=true;p.cash=0;g.t.forEach(s=>{if(s.o===idx){s.o=-1;s.l=0}});mlog(g,'💥 '+p.nm+' 破產出局！')}}
+function msPay(g,p,amt,to){p.cash-=amt;if(to>=0)g.ps[to].cash+=amt;if(p.cash<0)msLiq(g,p)}
+function msJail(g,p){if(p.card>0){p.card--;mlog(g,p.nm+' 用掉「免約談卡」，躲過約談！');return false}p.pos=7;p.jail=3;g.dbl=0;g.extra=false;mlog(g,'👔 '+p.nm+' 被約談，關進會議室！');return true}
+function msMove(g,p,n,now){const from=p.pos;if(from+n>=28){p.cash+=2000;mlog(g,p.nm+' 經過起點，領薪水 +$2000')}p.pos=(from+n)%28;g.mv={i:g.turn,from,n};g.sq++;g.ph='moving';g.until=now+n*260+600}
+function msRoll(r,g,now){const p=g.ps[g.turn];const d1=1+Math.random()*6|0,d2=1+Math.random()*6|0;g.dice=[d1,d2];g.rs++;const dbl=d1===d2;g.pend=null;
+ if(p.jail>0){if(dbl){p.jail=0;mlog(g,p.nm+' 擲出雙骰，離開會議室！');g.extra=false;msMove(g,p,d1+d2,now);return}
+  p.jail--;g.extra=false;mlog(g,p.nm+' 還在會議室裡（'+d1+'+'+d2+'）');if(p.jail<=0){msPay(g,p,500,-1);mlog(g,p.nm+' 繳 $500 保釋離開');}msNext(r,g,now);return}
+ if(dbl){g.dbl++;if(g.dbl>=3){mlog(g,p.nm+' 連續三次雙骰，被懷疑作弊！');msJail(g,p);g.extra=false;msNext(r,g,now);return}}else g.dbl=0;
+ g.extra=dbl;mlog(g,p.nm+' 擲出 '+d1+' + '+d2+' = '+(d1+d2)+(dbl?'（雙骰，可再擲一次）':''));msMove(g,p,d1+d2,now)}
+function msDraw(g){if(!g.deck.length)g.deck=MCARDS.map((_,i)=>i).sort(()=>Math.random()-.5);return MCARDS[g.deck.pop()]}
+function msLand(r,g,now){const p=g.ps[g.turn],i=p.pos,t=MT[i],s=g.t[i],dsum=g.dice[0]+g.dice[1],me=g.turn;g.mv=null;
+ if(t.k==='land'||t.k==='station'||t.k==='util'){
+  if(s.o<0){if(p.cash>=t.p){g.pend=i;msPh(g,'buy');return}mlog(g,p.nm+' 到了 '+t.n+'，但錢不夠買')}
+  else if(s.o!==me){const rent=msRent(g,i,dsum),o=g.ps[s.o];if(!o.out){msPay(g,p,rent,s.o);mlog(g,p.nm+' 付給 '+o.nm+' 過路費 $'+rent)}}
+ }else if(t.k==='tax'){msPay(g,p,t.amt,-1);mlog(g,p.nm+' 繳了'+t.n+' $'+t.amt)}
+ else if(t.k==='gojail'){msJail(g,p)}
+ else if(t.k==='chance'){const c=msDraw(g);g.card=c.t;g.cs++;mlog(g,'🃏 '+p.nm+'：'+c.t);
+  if(c.c>0)p.cash+=c.c;else if(c.c<0)msPay(g,p,-c.c,-1);
+  if(c.pa)g.ps.forEach((o,k)=>{if(k!==me&&!o.out&&!p.out)msPay(g,p,c.pa,k)});
+  if(c.ca)g.ps.forEach((o,k)=>{if(k!==me&&!o.out)msPay(g,o,c.ca,me)});
+  if(c.free)p.card++;if(c.skip)p.skip++;
+  if(c.rep){let n=0;g.t.forEach(x=>{if(x.o===me)n+=x.l});if(n)msPay(g,p,n*c.rep,-1)}
+  if(c.jail)msJail(g,p);
+  if(c.mv!==undefined&&!p.out){const n=(c.mv-p.pos+28)%28;msMove(g,p,n||28,now);return}
+  if(c.back&&!p.out){p.pos=(p.pos-c.back+28)%28;g.mv={i:me,from:p.pos,n:0};g.sq++;g.ph='moving';g.until=now+1500;return}}
+ if(p.out||p.jail>0){g.extra=false;msNext(r,g,now);return}
+ msPh(g,'act')}
+function msAlive(g){return g.ps.filter(p=>!p.out)}
+function msWorth(g,k){let w=g.ps[k].cash;g.t.forEach((s,i)=>{if(s.o===k)w+=MT[i].p+s.l*(mLand(i)?mCost(i):0)});return w}
+function msOver(r,g){g.ph='over';r.st='over';g.worth=g.ps.map((p,k)=>p.out?0:msWorth(g,k));const al=msAlive(g);let w=0;if(al.length===1)w=g.ps.indexOf(al[0]);else w=g.worth.indexOf(Math.max.apply(null,g.worth));g.win=w;mlog(g,'🏆 '+g.ps[w].nm+' 獲勝！');mrPush()}
+function msNext(r,g,now){const al=msAlive(g);if(al.length<=1){msOver(r,g);return}
+ const p=g.ps[g.turn];if(g.extra&&!p.out&&p.jail===0){g.extra=false;msPh(g,'roll');return}
+ g.extra=false;g.dbl=0;let guard=0;
+ do{g.turn=(g.turn+1)%g.ps.length;if(g.turn===0)g.round++;const q=g.ps[g.turn];if(!q.out&&q.skip>0){q.skip--;mlog(g,q.nm+' 卡在 MSR，這輪停一次');continue}if(!q.out)break}while(++guard<20);
+ if(g.round>g.max){msOver(r,g);return}msPh(g,'roll')}
+function msBuild(g,k,i){const p=g.ps[k],s=g.t[i];if(!mLand(i)||s.o!==k||s.l>=5||!msGroupOwned(g,i,k)||p.cash<mCost(i))return false;p.cash-=mCost(i);s.l++;mlog(g,p.nm+' 在 '+MT[i].n+' 蓋到第 '+s.l+' 層');return true}
+function msBot(r,g,a,now){const k=g.turn;
+ if(g.ph==='roll'){msRoll(r,g,now);return}
+ if(g.ph==='buy'){const t=MT[g.pend];if(a.cash-t.p>=2500||(a.cash>=t.p&&Math.random()<.45)){a.cash-=t.p;g.t[g.pend].o=k;mlog(g,a.nm+' 買下 '+t.n)}else mlog(g,a.nm+' 決定不買 '+t.n);g.pend=null;msPh(g,'act');return}
+ if(g.ph==='act'){if(g.bb<2){let best=-1,bc=1e9;MT.forEach((t,i)=>{if(mLand(i)&&g.t[i].o===k&&g.t[i].l<5&&msGroupOwned(g,i,k)&&mCost(i)<bc&&a.cash-mCost(i)>=3000){bc=mCost(i);best=i}});
+   if(best>=0){msBuild(g,k,best);g.bb++;g.bt=now+800;return}}
+  msNext(r,g,now)}}
+function msAuto(r,g,a,now){if(g.ph==='roll')msRoll(r,g,now);else if(g.ph==='buy'){mlog(g,a.nm+' 沒有回應，視為不買');g.pend=null;msPh(g,'act')}else if(g.ph==='act')msNext(r,g,now)}
+function monoTick(){if(!isHost||!H)return;const now=Date.now();
+ for(const rid in MONO.rooms){const r=MONO.rooms[rid];if(r.st!=='play')continue;const g=r.g;let ch=false;
+  try{if(g.ph==='moving'){if(now>=g.until){msLand(r,g,now);ch=true}}
+   else if(g.ph==='roll'||g.ph==='buy'||g.ph==='act'){const a=g.ps[g.turn];if(a.id===null){if(now>=g.bt){msBot(r,g,a,now);ch=true}}else if(now>=g.dl){msAuto(r,g,a,now);ch=true}}}catch(e){console.error(e)}
+  if(ch)mrSend(r)}}
+function monoRemove(r,id){const i=r.mem.indexOf(id);if(i<0)return;r.mem.splice(i,1);sendTo(id,{t:'mono',k:'room',r:null});
+ if(r.st==='play'){const g=r.g,k=g.ps.findIndex(p=>p.id===id);if(k>=0){const p=g.ps[k];p.id=null;p.ico='🤖';mlog(g,p.nm+' 離開了，由 NPC 接手')}}
+ if(!r.mem.length||r.st==='over'&&!r.mem.length){delete MONO.rooms[r.id];mrPush();return}
+ if(r.own===id)r.own=r.mem[0];mrSend(r);mrPush()}
+function monoLeave(id){const r=mrOf(id);if(r)monoRemove(r,id)}
+function monoHandle(id,m){if(!MONO.timer){MONO.timer=setInterval(monoTick,300)}
+ const r=mrOf(id);const now=Date.now();
+ switch(m.a){
+  case 'list':sendTo(id,{t:'mono',k:'rooms',l:mrList()});if(r)sendTo(id,{t:'mono',k:'room',r:mrSnap(r)});break;
+  case 'create':{if(r)return;const rid=MONO.nid++;const nm=(PL[id]?PL[id].nm:'玩家')+' 的房間';MONO.rooms[rid]={id:rid,nm,own:id,seats:Math.max(2,Math.min(4,+m.seats||4)),mem:[id],st:'lobby',g:null};mrSend(MONO.rooms[rid]);mrPush();break}
+  case 'join':{if(r)return;const q=MONO.rooms[m.rid];if(!q||q.st!=='lobby'||q.mem.length>=q.seats){sendTo(id,{t:'mono',k:'err',m:'這個房間已經滿了或已開始'});mrPush();return}q.mem.push(id);mrSend(q);mrPush();break}
+  case 'leave':if(r)monoRemove(r,id);break;
+  case 'seats':if(r&&r.st==='lobby'&&r.own===id){r.seats=Math.max(Math.max(2,r.mem.length),Math.min(4,+m.n||2));mrSend(r);mrPush()}break;
+  case 'start':if(r&&r.st==='lobby'&&r.own===id){mgNew(r);mrSend(r);mrPush()}break;
+  case 'act':{if(!r||r.st!=='play')return;const g=r.g,k=g.ps.findIndex(p=>p.id===id);if(k<0)return;const p=g.ps[k],mine=g.turn===k;
+   if(m.x==='build'||m.x==='sell'){if(!mine||(g.ph!=='roll'&&g.ph!=='act'))return;const i=+m.i;if(!(i>=0&&i<28)||!mLand(i)||g.t[i].o!==k)return;
+    if(m.x==='build'){if(!msBuild(g,k,i)){sendTo(id,{t:'mono',k:'err',m:'現在不能蓋（要擁有同色全部街道、錢夠、未滿 5 層）'});return}}
+    else if(g.t[i].l>0){g.t[i].l--;p.cash+=Math.floor(mCost(i)/2);mlog(g,p.nm+' 賣掉 '+MT[i].n+' 一層建築')}
+    mrSend(r);return}
+   if(!mine)return;
+   if(m.x==='roll'&&g.ph==='roll')msRoll(r,g,now);
+   else if(m.x==='buy'&&g.ph==='buy'&&g.pend!==null){const t=MT[g.pend];if(p.cash>=t.p){p.cash-=t.p;g.t[g.pend].o=k;mlog(g,p.nm+' 買下 '+t.n+' $'+t.p);g.pend=null;msPh(g,'act')}}
+   else if(m.x==='skip'&&g.ph==='buy'){mlog(g,p.nm+' 決定不買 '+MT[g.pend].n);g.pend=null;msPh(g,'act')}
+   else if(m.x==='end'&&g.ph==='act')msNext(r,g,now);
+   else return;
+   mrSend(r);break}}}
+/* ---------- 客戶端介面 ---------- */
+const MC={open:false,rooms:[],room:null,dp:[],sel:null,rs:-1,rollUntil:0,cs:-1,cardUntil:0,rewarded:0,err:'',lastSq:-1};
+(function(){const st=document.createElement('style');st.textContent=`
+#mono{position:fixed;inset:0;z-index:70;background:rgba(15,18,32,.78);display:none;align-items:center;justify-content:center;padding:8px;touch-action:auto}
+#mono *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+.mx{background:#fff7e6;border-radius:24px;width:min(1240px,100%);max-height:100%;overflow:auto;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);color:#222}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.mh h2{margin:0;font-size:28px}
+.mbtn{white-space:nowrap;height:60px;padding:0 22px;border:0;border-radius:18px;font-size:22px;font-weight:800;background:#2a9d8f;color:#fff;box-shadow:0 5px 0 #1f7a6f;cursor:pointer}.mbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #1f7a6f}
+.mbtn.r{background:#e63946;box-shadow:0 5px 0 #a82733}.mbtn.y{background:#ffd23a;color:#222;box-shadow:0 5px 0 #c9a21c}.mbtn.g{background:#8d99ae;box-shadow:0 5px 0 #6c7689}.mbtn:disabled{opacity:.45}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:18px;padding:12px 16px;margin:8px 0;font-size:22px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mseat{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px 18px;margin:8px 0;font-size:24px;font-weight:800;border:4px solid #ddd}
+.mgame{display:flex;gap:14px;align-items:flex-start;justify-content:center}
+.mside{flex:1;min-width:250px;max-width:380px;display:flex;flex-direction:column;gap:8px}
+.mbd{--bs:min(82vh,58vw,700px);display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);gap:3px;width:var(--bs);height:var(--bs);background:#2b2f3a;padding:3px;border-radius:14px;flex:none}
+.mt{background:#fffdf5;border-radius:7px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--bs)/50);text-align:center;line-height:1.12;cursor:pointer;padding:2px;font-weight:800}
+.mt .gb{position:absolute;left:0;top:0;right:0;height:20%}.mt b{margin-top:16%;font-size:1em}.mt small{font-size:.9em;color:#555;font-weight:700}
+.mt .hs{font-size:1.05em;letter-spacing:-1px;min-height:1.1em}.mt .tk{position:absolute;bottom:1px;left:0;right:0;display:flex;justify-content:center;gap:1px;flex-wrap:wrap}
+.tkn{width:calc(var(--bs)/22);height:calc(var(--bs)/22);border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--bs)/36);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.mt.cn{background:#ffe9a8}.mt.cur{outline:4px solid #ffd23a;z-index:2}
+.mc{grid-area:2/2/8/8;background:linear-gradient(135deg,#e9f7ef,#fff6d8);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--bs)/60);padding:calc(var(--bs)/50);font-size:calc(var(--bs)/32);text-align:center;font-weight:800;overflow:hidden}
+.mc .big{font-size:1.25em}.dice{display:flex;gap:12px}.die{width:calc(var(--bs)/9);height:calc(var(--bs)/9);background:#fff;border:4px solid #222;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--bs)/11);font-weight:900;box-shadow:0 5px 0 #bbb}
+.die.rl{animation:dr .15s infinite alternate}@keyframes dr{to{transform:rotate(14deg) scale(1.07)}}
+.mc .mbtn{height:calc(var(--bs)/11);min-height:54px;font-size:calc(var(--bs)/26)}
+.mcard{background:#fff;border:5px solid #f4a261;border-radius:18px;padding:10px 16px;font-size:1.05em;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:94%}
+.mpl{background:#fff;border-radius:16px;padding:10px 14px;border:5px solid #ddd;font-size:21px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.mpl.on{background:#fff7b8}.mpl.out{opacity:.4}
+.mlog{background:#fff;border-radius:14px;padding:8px 12px;font-size:17px;line-height:1.4;max-height:210px;overflow:auto;font-weight:600}
+@media(max-width:900px){.mh h2{font-size:20px}.mh .mbtn{height:46px;font-size:16px;padding:0 12px}.mx{padding:10px}.mgame{flex-direction:column;align-items:center}.mbd{--bs:min(94vw,58vh)}.mside{max-width:100%;width:100%}.mbtn{height:56px;font-size:20px}}
+`;document.head.appendChild(st);
+const o=document.createElement('div');o.id='mono';o.innerHTML='<div class="mx" id="monoIn"></div>';document.body.appendChild(o)})();
+function mcPos(i){if(i<=6)return[7,7-i];if(i<=13)return[7-(i-7),0];if(i<=20)return[0,i-14];return[i-21,7]}
+function mcMe(){const g=MC.room&&MC.room.g;return g?g.ps.findIndex(p=>p.id===ME.id):-1}
+function mcOpen(){if(!isHost&&!(conn&&conn.open)){toast('🎲 還在連線辦公室，等幾秒再試');return}MC.open=true;MC.err='';$('mono').style.display='flex';sendHost({t:'mono',a:'list'});mcRender()}
+function mcClose(){MC.open=false;$('mono').style.display='none'}
+function mcA(a,o){sendHost(Object.assign({t:'mono',a},o||{}))}
+function mcAct(x,i){snd('click');sendHost({t:'mono',a:'act',x,i})}
+function mcMsg(m){
+ if(m.k==='rooms'){MC.rooms=m.l;if(MC.open&&!MC.room)mcRender();return}
+ if(m.k==='err'){MC.err=m.m;snd('err');toast('🎲 '+m.m);if(MC.open)mcRender();return}
+ if(m.k==='room'){const prev=MC.room;MC.room=m.r;
+  if(m.r&&m.r.g){const g=m.r.g;if(!prev||!prev.g)MC.dp=g.ps.map(p=>p.pos);
+   if(g.rs!==MC.rs){if(MC.rs>=0){MC.rollUntil=Date.now()+650;snd('click');setTimeout(()=>{if(MC.open)mcRender()},700)}MC.rs=g.rs}
+   if(g.cs!==MC.cs){if(MC.cs>=0&&g.card){MC.cardUntil=Date.now()+4200;snd('pop');setTimeout(()=>{if(MC.open)mcRender()},4300)}MC.cs=g.cs}
+   if(prev&&prev.g&&prev.g.turn!==g.turn&&g.ps[g.turn].id===ME.id&&g.ph!=='over')snd('ding');
+   if(g.ph==='over'&&!MC.rewarded){MC.rewarded=1;const me=g.ps.findIndex(p=>p.id===ME.id);if(me>=0){if(g.win===me){snd('fanfare');gain({coin:300,xp:80,imp:3,txt:'🏆 大富翁獲勝！獎金 $300'})}else gain({coin:60,xp:20,txt:'🎲 大富翁打完一局，參加獎 $60'})}}
+   if(g.ph!=='over')MC.rewarded=0}
+  else{MC.dp=[];MC.sel=null;MC.rs=-1;MC.cs=-1}
+  if(!MC.open&&m.r&&!prev)mcOpen();else if(MC.open)mcRender()}}
+setInterval(()=>{const g=MC.room&&MC.room.g;if(!MC.open||!g)return;let ch=false;g.ps.forEach((p,k)=>{if(MC.dp[k]===undefined)MC.dp[k]=p.pos;if(MC.dp[k]!==p.pos){const d=(p.pos-MC.dp[k]+28)%28;MC.dp[k]=d<=12?(MC.dp[k]+1)%28:p.pos;ch=true;if(d<=12)snd('click')}});if(ch)mcRender()},230);
+function mcTile(i,g){const t=MT[i],s=g.t[i],[r,c]=mcPos(i),corner=[0,7,14,21].includes(i);
+ let h='<div class="mt'+(corner?' cn':'')+'" style="grid-row:'+(r+1)+';grid-column:'+(c+1)+(s.o>=0?';box-shadow:inset 0 0 0 4px '+MCOL[s.o]:'')+'" onclick="mcSel('+i+')">';
+ if(t.g)h+='<i class="gb" style="background:'+MGRP[t.g]+'"></i>';
+ h+='<b>'+t.n+'</b>';
+ if(t.ico&&!t.g)h+='<span style="font-size:1.8em;line-height:1">'+t.ico+'</span>';
+ if(t.p)h+='<small>$'+t.p+'</small>';if(t.amt)h+='<small>-$'+t.amt+'</small>';
+ if(mLand(i)&&s.l>0)h+='<span class="hs">'+(s.l>=5?'🏢':'🏠'.repeat(s.l))+'</span>';
+ h+='<div class="tk">';g.ps.forEach((p,k)=>{if(!p.out&&(MC.dp[k]===undefined?p.pos:MC.dp[k])===i)h+='<span class="tkn" style="background:'+MCOL[k]+'">'+p.ico+'</span>'});
+ return h+'</div></div>'}
+function mcSel(i){MC.sel=MC.sel===i?null:i;mcRender()}
+function mcCenter(g,me){const cur=g.ps[g.turn],my=me===g.turn&&g.ph!=='moving'&&g.ph!=='over';let h='';
+ if(MC.sel!==null){const i=MC.sel,t=MT[i],s=g.t[i];h+='<div class="big">'+(t.ico||'')+' '+t.n+'</div>';
+  if(t.p)h+='<div>價格 $'+t.p+(s.o>=0?'　持有人：'+g.ps[s.o].ico+g.ps[s.o].nm:'　（無人持有）')+'</div>';
+  if(t.k==='land')h+='<div style="font-size:.85em">過路費：空地 $'+Math.floor(t.p*.1)+'・1層 $'+Math.floor(t.p*.3)+'・2層 $'+Math.floor(t.p*.6)+'・3層 $'+t.p+'・4層 $'+Math.floor(t.p*1.5)+'・大樓 $'+Math.floor(t.p*2.2)+'<br>蓋一層 $'+mCost(i)+'（需擁有同色全部街道）</div>';
+  if(t.k==='station')h+='<div style="font-size:.85em">過路費 $250，擁有兩個 $500</div>';if(t.k==='util')h+='<div style="font-size:.85em">過路費 = 骰子點數 × $80（兩家都有 × $200）</div>';
+  if(t.k==='chance')h+='<div style="font-size:.85em">抽一張辦公室事件卡</div>';
+  if(mLand(i)&&s.o===me&&(g.ph==='roll'||g.ph==='act')&&me===g.turn)h+='<div style="display:flex;gap:10px"><button class="mbtn y" onclick="mcAct(\'build\','+i+')">🏠 蓋房 $'+mCost(i)+'</button><button class="mbtn g" onclick="mcAct(\'sell\','+i+')">賣一層</button></div>';
+  return h+'<button class="mbtn g" onclick="mcSel(null)">關閉</button>'}
+ h+='<div style="font-size:.9em">第 '+g.round+' / '+g.max+' 回合　'+cur.ico+' <span style="color:'+MCOL[g.turn]+'">'+cur.nm+'</span> 的回合</div>';
+ const rolling=Date.now()<MC.rollUntil,face=n=>rolling?(1+Math.random()*6|0):n;
+ h+='<div class="dice"><div class="die'+(rolling?' rl':'')+'">'+face(g.dice[0])+'</div><div class="die'+(rolling?' rl':'')+'">'+face(g.dice[1])+'</div></div>';
+ if(g.ph==='over'){const w=g.ps[g.win];h+='<div class="big">🏆 '+w.ico+' '+w.nm+' 獲勝！</div>'}
+ else if(Date.now()<MC.cardUntil&&g.card)h+='<div class="mcard">🃏 '+g.card+'</div>';
+ else h+='<div style="min-height:2.4em">'+(g.msg||'')+'</div>';
+ if(g.ph==='roll'&&my)h+='<button class="mbtn y" onclick="mcAct(\'roll\')">🎲 擲骰子'+(cur.jail>0?'（會議室中，擲雙骰可出去）':'')+'</button>';
+ else if(g.ph==='buy'&&my){const t=MT[g.pend];h+='<div class="big">要買 '+t.n+' 嗎？ $'+t.p+'</div><div style="display:flex;gap:10px"><button class="mbtn" onclick="mcAct(\'buy\')">✅ 買下</button><button class="mbtn g" onclick="mcAct(\'skip\')">不買</button></div>'}
+ else if(g.ph==='act'&&my)h+='<div style="font-size:.85em">可點自己的街道蓋房子</div><button class="mbtn r" onclick="mcAct(\'end\')">結束回合 ▶</button>';
+ else if(g.ph!=='over'&&!my&&g.ph!=='moving')h+='<div style="font-size:.9em">等待 '+cur.nm+(cur.id===null?'（NPC）':'')+' 行動…</div>';
+ return h}
+function mcRender(){const el=$('monoIn');if(!el)return;const R=MC.room;let h='';
+ const head=(t,x)=>'<div class="mh"><h2>🎲 '+t+'</h2><div style="display:flex;gap:8px">'+(x||'')+'<button class="mbtn g" onclick="mcClose()">✕ 關閉</button></div></div>';
+ if(!R){h+=head('辦公室大富翁','<button class="mbtn" onclick="mcA(\'create\',{seats:4})">＋ 開新房間</button>');
+  h+='<div style="font-size:18px;margin-bottom:6px">2～4 人，人不夠 NPC 同事會補位。打完有金幣和經驗獎勵！</div>';
+  if(MC.err)h+='<div style="color:#d62828;font-size:20px">'+MC.err+'</div>';
+  if(!MC.rooms.length)h+='<div class="mrow">目前沒有房間，開一間吧！</div>';
+  MC.rooms.forEach(r=>{h+='<div class="mrow"><span>🚪 '+r.nm+'　'+r.n+'/'+r.seats+' 人　'+(r.st==='lobby'?'等待中':'遊戲中')+'<br><small style="font-weight:600;color:#666">'+r.hn.join('、')+'</small></span>'+(r.st==='lobby'&&r.n<r.seats?'<button class="mbtn" onclick="mcA(\'join\',{rid:'+r.id+'})">加入</button>':'<span style="color:#888">無法加入</span>')+'</div>'})}
+ else if(R.st==='lobby'){const own=R.own===ME.id;h+=head(R.nm);h+='<div style="font-size:20px;margin-bottom:8px">總人數 '+R.seats+' 人（'+R.mem.length+' 位真人，其餘 NPC 補位）</div>';
+  for(let k=0;k<R.seats;k++){const m=R.mem[k];h+='<div class="mseat" style="border-color:'+MCOL[k]+'">'+(m?'<span>🧑‍💼 '+m[1]+(m[0]===R.own?' 👑':'')+'</span>':'<span style="color:#888">🤖 NPC 補位（開始時加入）</span>')+'</div>'}
+  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">';
+  if(own)h+='<button class="mbtn g" onclick="mcA(\'seats\',{n:'+(R.seats>=4?2:R.seats+1)+'})">人數：'+R.seats+'（點擊切換）</button><button class="mbtn y" onclick="mcA(\'start\')">▶ 開始遊戲</button>';else h+='<div style="font-size:20px">等房主開始…</div>';
+  h+='<button class="mbtn r" onclick="mcA(\'leave\')">離開房間</button></div>'}
+ else{const g=R.g,me=mcMe();h+=head('大富翁','<button class="mbtn r" onclick="if(confirm(\'離開這局？會由 NPC 接手\'))mcA(\'leave\')">離開本局</button>');
+  h+='<div class="mgame"><div class="mbd">';for(let i=0;i<28;i++)h+=mcTile(i,g);h+='<div class="mc">'+mcCenter(g,me)+'</div></div>';
+  h+='<div class="mside">';g.ps.forEach((p,k)=>{const n=g.t.filter(s=>s.o===k).length;h+='<div class="mpl'+(k===g.turn&&g.ph!=='over'?' on':'')+(p.out?' out':'')+'" style="border-color:'+MCOL[k]+'"><span>'+p.ico+' '+p.nm+(p.id===ME.id?'（你）':'')+(p.jail?' 🗓️':'')+(p.card?' 🎫':'')+'</span><span>'+(p.out?'出局':'$'+p.cash+'・'+n+'塊')+'</span></div>'});
+  h+='<div class="mlog">'+g.log.slice().reverse().join('<br>')+'</div>';
+  if(g.ph==='over'){h+='<div class="mpl">'+g.ps.map((p,k)=>p.ico+' $'+(g.worth?g.worth[k]:0)).join('　')+'<span>總資產</span></div><button class="mbtn" onclick="mcA(\'leave\')">回辦公室</button>'}
+  h+='<div style="font-size:15px;color:#777">思考太久（30 秒）會自動幫你行動</div></div></div>'}
+ el.innerHTML=h}
+
 /* ===== 角色創建（3D 預覽）、帳號登入畫面、輸入綁定、開機 ===== */
 const prev={on:false,g:null,act:null};let CR={look:null,dept:'mc',name:''};
 function initPrev(){const c=$('cvPrev');prev.ren=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});prev.ren.setPixelRatio(Math.min(devicePixelRatio||1,2));prev.sc=new THREE.Scene();prev.cam=new THREE.PerspectiveCamera(30,1,.1,50);prev.cam.position.set(0,2.5,8.5);prev.cam.lookAt(0,1.7,0);
@@ -865,7 +1092,7 @@ function openChat(){if(!gameOn)return;$('chatBox').style.display='flex';$('chatI
 function closeChat(){$('chatBox').style.display='none';$('chatIn').value='';$('chatIn').blur()}
 function sendChat(){const t=$('chatIn').value.trim();closeChat();if(!t||ME.id<0)return;sendHost({t:'chat',m:t});if(Object.keys(PL).length>1&&cdOk('chatsoc',6)){gain({social:8});dailyAdd('social')}}
 function bind(id,fn){const e=$(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();AC();fn(ev)})}
-addEventListener('keydown',e=>{if(typing()){if(e.code==='Enter')sendChat();else if(e.code==='Escape')closeChat();return}K[e.code]=1;if(!gameOn)return;
+addEventListener('keydown',e=>{if(typing()){if(e.code==='Enter')sendChat();else if(e.code==='Escape')closeChat();return}if(typeof MC!=='undefined'&&MC.open){if(e.code==='Escape')mcClose();return}K[e.code]=1;if(!gameOn)return;
  switch(e.code){case 'Space':case 'KeyJ':e.preventDefault();punch();break;case 'KeyE':if(S.act)S.act.fn();break;case 'KeyF':slackToggle();break;case 'KeyQ':togglePanel('panEmo');break;case 'KeyG':emote('dance');break;case 'Enter':e.preventDefault();openChat();break;case 'KeyT':togglePanel('panTasks');break;case 'KeyR':togglePanel('panRel');break;
   case 'Digit1':emote('wave');break;case 'Digit2':emote('dance');break;case 'Digit3':emote('laugh');break;case 'Digit4':emote('angry');break;case 'Equal':zoom=clamp(zoom-.1,.7,1.5);break;case 'Minus':zoom=clamp(zoom+.1,.7,1.5);break;case 'Escape':closePanels();break}});
 addEventListener('keyup',e=>{delete K[e.code]});addEventListener('blur',()=>{for(const k in K)delete K[k]});
