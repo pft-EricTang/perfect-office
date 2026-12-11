@@ -1527,7 +1527,7 @@ body.brFight #bPun{display:flex!important}
  $('br').addEventListener('pointerdown',e=>{if(e.target===$('br'))brClose()})}
 if(document.body)brInit();else document.addEventListener('DOMContentLoaded',brInit);
 const brNm=id=>(PL[id]&&PL[id].nm)||'玩家'+id;
-function brOpen(){if(!isHost&&!(conn&&conn.open)){toast('🥊 還在連線辦公室，等幾秒再試');return}if(BRC.on&&BRC.me)return;brInit();BRC.open=true;BRC.err='';closePanels();$('br').style.display='flex';brRender()}
+function brOpen(){if(!isHost&&!(conn&&conn.open)){toast('🥊 還在連線辦公室，等幾秒再試');return}if(BRC.on&&BRC.me)return;brInit();if(!PROF.cls){PROF.cls='sword';saveProf()}BRC.open=true;BRC.err='';closePanels();$('br').style.display='flex';brRender()}
 function brClose(){BRC.open=false;$('br').style.display='none'}
 function brPick(k){PROF.cls=k;saveProf();brRender()}
 function brBuyW(t){const c=PROF.cls;if(!c)return;PROF.bw=PROF.bw||{};const cur=PROF.bw[c]||0;if(t<=cur)return;if((PROF.bl||1)<BWL[t]){toast('需要戰鬥等級 Lv'+BWL[t]);snd('err');return}if(PROF.coins<BWP[t]){toast('💸 金幣不夠（$'+BWP[t]+'）');snd('err');return}
@@ -1539,17 +1539,18 @@ function brRender(){const el=$('brBody');if(!el)return;const cls=PROF.cls,C=BCLS
  let h='<div class="brh"><b>🥊 辦公室大亂鬥</b><button class="brx" onclick="brClose()">✕</button></div>';
  h+='<div class="brlv">戰鬥等級 <b>Lv'+lv+'</b> '+(lv<BMAXL?'<span>'+(PROF.bx||0)+' / '+bnx(lv)+' XP</span>':'<span>MAX</span>')+'<i><u style="width:'+(lv<BMAXL?Math.min(100,(PROF.bx||0)/bnx(lv)*100):100)+'%"></u></i></div>';
  h+='<div class="brcl">'+Object.keys(BCLS).map(k=>{const c=BCLS[k],s=brStats(k,lv,bw[k]||0);return '<div class="brc'+(k===cls?' on':'')+'" onclick="brPick(\''+k+'\')"><span>'+c.ico+'</span><b>'+c.n+'</b><small>HP '+s.mhp+'｜攻 '+Math.round(s.atk)+'</small></div>'}).join('')+'</div>';
+ h+='<!--LOB-->';
  if(C){h+='<div class="brd">'+C.desc+'</div>';
   [['a','普攻',C.a,1],['s1','技能一',C.s1,C.s1.unl],['s2','技能二',C.s2,C.s2.unl]].forEach(([k,lab,S,u])=>{const lk=lv<u;h+='<div class="brs"'+(lk?' style="opacity:.45"':'')+'><b>'+(S.ico||'')+' '+S.n+'</b><span>'+(k==='a'?(S.k==='arc'?'近戰扇形':'遠程投射')+'，冷卻 '+S.cd+'s':(S.d||'')+'｜冷卻 '+S.cd+'s')+(lk?'｜Lv'+u+' 解鎖':'')+'</span></div>'});
   h+='<div class="brs"'+(lv<7?' style="opacity:.45"':'')+'><span>'+C.pas+'</span></div>';
   h+='<h4>武器</h4>'+BWN[cls].map((n,t)=>{const own=t<=wt,eq=t===wt;return '<div class="brw"><span style="color:'+BWCS[t]+'">●</span><span style="flex:1;margin-left:6px">'+n+' <small style="color:#666">攻 +'+BWA[t]+'</small></span>'+(eq?'<b style="color:#2a9d8f">裝備中</b>':own?'<small>已擁有</small>':'<button onclick="brBuyW('+t+')" '+((lv<BWL[t]||PROF.coins<BWP[t])?'':'')+'>'+(lv<BWL[t]?'Lv'+BWL[t]+' 解鎖':'$'+BWP[t])+'</button>')+'</div>'}).join('')}
- const L=BRC.lob,me=ME.id;let inL=false;
- if(L&&L.mode&&L.ph==='lobby'){inL=L.mem.some(x=>x[0]===me);h+='<h4>'+(L.mode==='raid'?'👔 討伐王總':'🥊 大亂鬥')+' 房間（'+L.mem.length+'/'+BCAP[L.mode]+'）</h4><div class="brl2">'+L.mem.map(x=>'<div>'+BCLS[x[1]].ico+' '+eh2(brNm(x[0]))+' <small>Lv'+x[2]+'</small>'+(x[0]===L.own?' 👑':'')+'</div>').join('')+'<div class="row">'+(inL?(L.own===me?'<button onclick="brStartBtn()" style="background:#e63946">開始！</button>':'<span style="flex:1;align-self:center;color:#666">等房主開始…</span>')+'<button onclick="brLeaveBtn()" style="background:#8d99ae">離開</button>':'<button onclick="brJoin(\''+L.mode+'\')">加入</button>')+'</div><div style="color:#666;font-size:12.5px;margin-top:4px">'+(L.mode==='ffa'?'至少 2 人。毒圈會縮小，最後站著的人獲勝。':'1～6 人。倒下的隊友靠近 2 秒就能救起。')+'</div></div>'}
- else if(L&&L.mode&&L.ph!=='lobby')h+='<div class="brl2">戰鬥進行中，等下一場～</div>';
- else h+='<div class="brm"><button class="rd" onclick="brJoin(\'ffa\')">🥊 大亂鬥<br><small>2～8 人</small></button><button class="or" onclick="brJoin(\'raid\')">👔 討伐王總<br><small>1～6 人合作</small></button></div>';
- if(BRC.err)h+='<div class="bre">'+eh2(BRC.err)+'</div>';
+ const L=BRC.lob,me=ME.id;let inL=false;let lob='';
+ if(L&&L.mode&&L.ph==='lobby'){inL=L.mem.some(x=>x[0]===me);lob+='<h4>'+(L.mode==='raid'?'👔 討伐王總':'🥊 大亂鬥')+' 房間（'+L.mem.length+'/'+BCAP[L.mode]+'）</h4><div class="brl2">'+L.mem.map(x=>'<div>'+BCLS[x[1]].ico+' '+eh2(brNm(x[0]))+' <small>Lv'+x[2]+'</small>'+(x[0]===L.own?' 👑':'')+'</div>').join('')+'<div class="row">'+(inL?(L.own===me?'<button onclick="brStartBtn()" style="background:#e63946">開始！</button>':'<span style="flex:1;align-self:center;color:#666">等房主開始…</span>')+'<button onclick="brLeaveBtn()" style="background:#8d99ae">離開</button>':'<button onclick="brJoin(\''+L.mode+'\')">加入</button>')+'</div><div style="color:#666;font-size:12.5px;margin-top:4px">'+(L.mode==='ffa'?(L.mem.length<2?'⚠️ 目前只有你一人，大亂鬥要至少 2 人才能開始（等同事加入，或先離開改打「討伐王總」，單人也能玩）。':'毒圈會縮小，最後站著的人獲勝。'):'1～6 人。倒下的隊友靠近 2 秒就能救起。')+'</div></div>'}
+ else if(L&&L.mode&&L.ph!=='lobby')lob+='<div class="brl2">戰鬥進行中，等下一場～</div>';
+ else lob+='<div class="brm"><button class="rd" onclick="brJoin(\'ffa\')">🥊 大亂鬥<br><small>2～8 人</small></button><button class="or" onclick="brJoin(\'raid\')">👔 討伐王總<br><small>1～6 人合作</small></button></div>';
+ if(BRC.err)lob+='<div class="bre">'+eh2(BRC.err)+'</div>';
  h+='<div style="font-size:12px;color:#777;margin-top:10px">操作：揮拳鍵（J／空白）普攻，技能 1／2 鍵（或畫面按鈕）。靠近敵人會自動瞄準。每天前 5 場完整獎勵。</div>';
- el.innerHTML=h}
+ el.innerHTML=h.replace('<!--LOB-->',lob)}
 /* ----- 訊息 ----- */
 function brMsg(m){switch(m.k){
  case 'lob':BRC.lob=m;if(m.mode&&m.ph==='lobby'&&m.mem.length===1&&!m.mem.some(x=>x[0]===ME.id)&&BRC.noted!==m.own+m.mode+m.mem[0][0]){BRC.noted=m.own+m.mode+m.mem[0][0];toast('🥊 '+brNm(m.own)+' 開了「'+(m.mode==='raid'?'討伐王總':'大亂鬥')+'」房間，按 K 加入！',4500)}if(!m.mode)BRC.noted='';if(BRC.open)brRender();break;
