@@ -40,7 +40,7 @@ body.touch .k{display:none}
 #scanOv{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(460px,90vw);padding:22px;text-align:center;display:none}#scanOv.show{display:block}#scanTxt{font-size:26px;font-weight:800;margin-bottom:12px}#scanBar{height:100%;width:0;background:linear-gradient(90deg,#4cc9f0,#7bff9a)}
 #payday,#fullMsg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:60;pointer-events:auto!important}#payday.show{display:flex}#fullMsg{display:none}
 #pdBody{font-size:26px;line-height:1.6;text-align:center;margin-bottom:12px}.big{font-size:64px;font-weight:900;color:#1b9e3e}
-.panel{position:absolute;right:12px;top:200px;width:min(390px,92vw);padding:16px;display:none;pointer-events:auto!important}.panel.show{display:block}.panel h3{margin:0 0 10px;font-size:24px}.trow{display:flex;justify-content:space-between;align-items:center;font-size:21px;padding:9px 4px;border-bottom:1px solid #eee}.trow.ok{color:#1b9e3e;font-weight:700}
+.panel{position:absolute;right:12px;top:276px;max-height:calc(100vh - 300px);overflow:auto;width:min(390px,92vw);padding:16px;display:none;pointer-events:auto!important}.panel.show{display:block}.panel h3{margin:0 0 10px;font-size:24px}.trow{display:flex;justify-content:space-between;align-items:center;font-size:21px;padding:9px 4px;border-bottom:1px solid #eee}.trow.ok{color:#1b9e3e;font-weight:700}
 #panEmo{display:none;grid-template-columns:1fr 1fr;gap:10px;top:auto;bottom:210px}#panEmo.show{display:grid}.eb{height:92px;border:0;border-radius:20px;font-size:38px;background:#fff0c9;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.eb small{font-size:17px}
 .tgl{display:block;width:100%;height:58px;margin-bottom:8px;border:0;border-radius:16px;font-size:21px;font-weight:700;background:#eef1f5;cursor:pointer}
 /* buttons */
@@ -1495,6 +1495,11 @@ function snapState(){if(!gameOn||ME.id===undefined)return;PROF.st={e:S.energy,m:
 function restoreState(){const t=PROF.st;if(!t)return;try{if(isFinite(t.e))S.energy=t.e;if(isFinite(t.m))S.mood=t.m;if(isFinite(t.s))S.social=t.s;S.pend=t.pend||0;if(t.day===dayNo()&&t.dl)Object.assign(DAILY,t.dl)
  if(isFinite(t.x)&&isFinite(t.z)&&t.z<OFFZ-.8&&Math.abs(t.x)<19&&t.z>-13){ME.x=t.x;ME.z=t.z;ME.r=t.r||0;ME.passUntil=nowS()+30}}catch(e){}}
 setInterval(()=>{if(gameOn)saveProf()},6000);
+
+/* ===== 面板：右上角 ✕ 關閉、點空白處或按 Esc 也能關 ===== */
+document.querySelectorAll('.panel').forEach(p=>{if(p.id==='panEmo')return;const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','關閉');b.style.cssText='position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:#e9ecef;font-size:22px;font-weight:800;cursor:pointer;z-index:2';b.onclick=e=>{e.stopPropagation();closePanels()};p.appendChild(b)});
+addEventListener('pointerdown',e=>{if(!gameOn)return;if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('.cb')||e.target.closest('#bGame,#bShop,#bTask,#bRel,#bSet,#bOut,#bEmo')))return;if(document.querySelector('.panel.show'))closePanels()},true);
+addEventListener('keydown',e=>{if(e.code==='Escape'&&gameOn&&document.querySelector('.panel.show')&&!(typeof AR!=='undefined'&&AR.open)&&!(typeof MC!=='undefined'&&MC.open))closePanels()});
 </script>
 <script>if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch')</script>
 </body></html>
