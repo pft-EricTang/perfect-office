@@ -1532,7 +1532,7 @@ function brClose(){BRC.open=false;$('br').style.display='none'}
 function brPick(k){PROF.cls=k;saveProf();brRender()}
 function brBuyW(t){const c=PROF.cls;if(!c)return;PROF.bw=PROF.bw||{};const cur=PROF.bw[c]||0;if(t<=cur)return;if((PROF.bl||1)<BWL[t]){toast('需要戰鬥等級 Lv'+BWL[t]);snd('err');return}if(PROF.coins<BWP[t]){toast('💸 金幣不夠（$'+BWP[t]+'）');snd('err');return}
  PROF.coins-=BWP[t];PROF.bw[c]=t;saveProf();snd('coin');toast('🗡 取得「'+BWN[c][t]+'」！攻擊 +'+BWA[t],3000);brRender()}
-function brJoin(mode){const o=brOwn();if(!o.cls){toast('先選一個職業');return}BRC.err='';sendHost({t:'br',a:'join',mode,cls:o.cls,lv:o.lv,wt:o.wt})}
+function brJoin(mode){const o=brOwn();if(!o.cls){toast('先選一個職業');return}BRC.err='';BRC.joinT=Date.now();sendHost({t:'br',a:'join',mode,cls:o.cls,lv:o.lv,wt:o.wt});clearTimeout(BRC.jw);BRC.jw=setTimeout(()=>{if(BRC.joinT&&BRC.open){BRC.joinT=0;BRC.err='⚠️ 房主沒有回應。通常是房主（最早進辦公室的那個分頁／同事）還在舊版本：請所有人（包含你自己開的其他分頁）按 Ctrl+F5 重新整理，再試一次。';toast('🥊 房主沒回應：請大家重新整理頁面');brRender()}},3000)}
 function brStartBtn(){sendHost({t:'br',a:'start'})}
 function brLeaveBtn(){sendHost({t:'br',a:'leave'})}
 function brRender(){const el=$('brBody');if(!el)return;const cls=PROF.cls,C=BCLS[cls],lv=PROF.bl||1,bw=PROF.bw||{},wt=bw[cls]||0,eh2=s=>String(s).replace(/[<>&]/g,'');
@@ -1552,7 +1552,7 @@ function brRender(){const el=$('brBody');if(!el)return;const cls=PROF.cls,C=BCLS
  h+='<div style="font-size:12px;color:#777;margin-top:10px">操作：揮拳鍵（J／空白）普攻，技能 1／2 鍵（或畫面按鈕）。靠近敵人會自動瞄準。每天前 5 場完整獎勵。</div>';
  el.innerHTML=h.replace('<!--LOB-->',lob)}
 /* ----- 訊息 ----- */
-function brMsg(m){switch(m.k){
+function brMsg(m){BRC.joinT=0;switch(m.k){
  case 'lob':BRC.lob=m;if(m.mode&&m.ph==='lobby'&&m.mem.length===1&&!m.mem.some(x=>x[0]===ME.id)&&BRC.noted!==m.own+m.mode+m.mem[0][0]){BRC.noted=m.own+m.mode+m.mem[0][0];toast('🥊 '+brNm(m.own)+' 開了「'+(m.mode==='raid'?'討伐王總':'大亂鬥')+'」房間，按 K 加入！',4500)}if(!m.mode)BRC.noted='';if(BRC.open)brRender();break;
  case 'err':toast('🥊 '+m.m);snd('err');BRC.err=m.m;if(BRC.open)brRender();break;
  case 'cd':brEnter(m);break;
