@@ -2070,6 +2070,12 @@ let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350
 const mv=document.querySelector('meta[name=viewport]');function reset(){if(!mv||!window.visualViewport||visualViewport.scale<=1.02)return;const c=mv.content;mv.content='width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover';setTimeout(()=>{mv.content=c},120);scrollTo(0,0)}
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{clearTimeout(reset.t);reset.t=setTimeout(reset,250)})}
 setInterval(reset,1500)})();
+
+/* 自動更新：偵測到新版就自動重新整理（避免舊分頁當房主卡住大家） */
+(function(){let et=null,busy=false,rl=false;
+ async function chk(){if(busy||rl)return;busy=true;try{const r=await fetch(location.pathname+'?_v='+Date.now(),{method:'HEAD',cache:'no-store'});const t=(r.headers.get('etag')||'')+(r.headers.get('last-modified')||'');if(!t)return;if(et===null)et=t;else if(t!==et){rl=true;try{toast('🔄 有新版本，3 秒後自動更新…',3500)}catch(e){}setTimeout(()=>{location.reload()},3000)}}catch(e){}finally{busy=false}}
+ setTimeout(chk,2000);setInterval(chk,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+ const iv=setInterval(()=>{if(window.HOSTV&&window.HOSTV>BUILDV&&!rl){rl=true;clearInterval(iv);try{toast('🔄 房主是新版，正在更新…',3000)}catch(e){}setTimeout(()=>location.reload(),2500)}},2000)})();
 </script>
 <script>if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch')</script>
 </body></html>
