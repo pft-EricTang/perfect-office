@@ -46,13 +46,13 @@ body.touch .k{display:none}
 /* buttons */
 .cb{position:absolute;pointer-events:auto!important;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.95);box-shadow:0 5px 14px rgba(0,0,0,.28);cursor:pointer;font-weight:800}.cb span{font-size:40px;line-height:1}.cb small{font-size:13px;margin-top:2px;color:#444}.cb:active{transform:scale(.92)}
 #bPun{right:18px;bottom:30px;width:104px;height:104px;background:#ff6b6b;color:#fff}#bPun small{color:#fff}#bAct{right:136px;bottom:42px;width:96px;height:96px;background:#ffd23a}#bSlack{right:18px;bottom:148px;width:88px;height:88px;background:#c77dff;color:#fff;display:none}#bSlack small{color:#fff}
-#bEmo{right:244px;bottom:30px;width:74px;height:74px}#bChat{right:326px;bottom:30px;width:74px;height:74px}
+#bEmo{right:244px;bottom:30px;width:74px;height:74px}#bChat{right:326px;bottom:30px;width:74px;height:74px}#bDance{right:408px;bottom:30px;width:74px;height:74px;background:#ffe0f0}
 #bTask,#bRel,#bSet{top:206px;width:58px;height:58px;border-radius:18px}#bTask{right:12px}#bRel{right:78px}#bSet{right:144px}#bOut{top:206px;right:210px;width:58px;height:58px;border-radius:18px}#bOut span{font-size:26px}#bOut small{font-size:12px;margin:0}#bTask span,#bRel span,#bSet span{font-size:30px}#tBadge{position:absolute;right:-4px;top:-6px;background:#e63946;color:#fff;border-radius:12px;font-size:13px;padding:2px 6px}
 #zIn,#zOut{right:12px;width:54px;height:54px;border-radius:16px}#zIn{top:278px}#zOut{top:340px}#zIn span,#zOut span{font-size:30px}
 #joy{position:absolute;left:24px;bottom:30px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.35);border:4px solid rgba(255,255,255,.8);pointer-events:auto!important;display:none;touch-action:none}#knob{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 4px 10px rgba(0,0,0,.3)}
 body.touch #joy{display:block}body.touch #chatlog{bottom:220px}
 #chatBox{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(600px,94vw);display:none;gap:8px;z-index:30;pointer-events:auto}#chatBox .inp{margin:0;flex:1}#chatBox .btn{height:60px}
-@media(max-width:820px){#creator .wrap{flex-direction:column;max-height:none;overflow:auto}#cLeft{width:100%}#cvPrev{height:260px}#prof{min-width:0;width:196px;padding:8px 12px}#pRank{font-size:14px}#pNm{font-size:20px}#pLine{font-size:17px;gap:8px}#needs{width:160px;padding:6px 10px}.nrow{font-size:19px;margin:2px 0}.nbar{height:18px}#pend{top:158px;font-size:16px}#online{top:128px;font-size:16px}#clock{font-size:18px;padding:5px 12px;top:122px;left:12px;transform:none}#toasts{top:200px}#bPun{width:96px;height:96px}#bAct{right:122px}#bEmo{right:20px;bottom:150px}#bChat{right:104px;bottom:150px}#bSlack{right:188px;bottom:142px}#bTask,#bRel,#bSet,#bOut{top:176px;width:50px;height:50px}#bOut{right:196px}#zIn{top:236px}#zOut{top:296px}.panel{top:240px}#gnum{font-size:90px}#gch b{font-size:26px}#banner b{font-size:24px}#banner span{font-size:17px}#prompt{font-size:22px;bottom:150px}#wbar{bottom:270px}body.touch #chatlog{bottom:210px}}
+@media(max-width:820px){#creator .wrap{flex-direction:column;max-height:none;overflow:auto}#cLeft{width:100%}#cvPrev{height:260px}#prof{min-width:0;width:196px;padding:8px 12px}#pRank{font-size:14px}#pNm{font-size:20px}#pLine{font-size:17px;gap:8px}#needs{width:160px;padding:6px 10px}.nrow{font-size:19px;margin:2px 0}.nbar{height:18px}#pend{top:158px;font-size:16px}#online{top:128px;font-size:16px}#clock{font-size:18px;padding:5px 12px;top:122px;left:12px;transform:none}#toasts{top:200px}#bPun{width:96px;height:96px}#bAct{right:122px}#bEmo{right:20px;bottom:150px}#bChat{right:104px;bottom:150px}#bDance{right:20px;bottom:236px}#bSlack{right:188px;bottom:142px}#bTask,#bRel,#bSet,#bOut{top:176px;width:50px;height:50px}#bOut{right:196px}#zIn{top:236px}#zOut{top:296px}.panel{top:240px}#gnum{font-size:90px}#gch b{font-size:26px}#banner b{font-size:24px}#banner span{font-size:17px}#prompt{font-size:22px;bottom:150px}#wbar{bottom:270px}body.touch #chatlog{bottom:210px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head><body>
@@ -82,7 +82,7 @@ body.touch #joy{display:block}body.touch #chatlog{bottom:220px}
  <div id="prompt"></div><div id="chatlog"></div>
  <div id="joy"><div id="knob"></div></div>
  <div id="bPun" class="cb"><span>👊</span><small>揮拳</small></div><div id="bAct" class="cb"><span>🖐</span><small>互動</small></div><div id="bSlack" class="cb"><span>🎮</span><small>摸魚</small></div>
- <div id="bEmo" class="cb"><span>😀</span></div><div id="bChat" class="cb"><span>💬</span></div>
+ <div id="bEmo" class="cb"><span>😀</span></div><div id="bChat" class="cb"><span>💬</span></div><div id="bDance" class="cb"><span>💃</span><small>跳舞</small></div>
  <div id="bTask" class="cb"><span>📝</span><i id="tBadge">0/5</i></div><div id="bRel" class="cb"><span>❤</span></div><div id="bSet" class="cb"><span>⚙</span></div><div id="bOut" class="cb"><span>🚪</span><small>登出</small></div>
  <div id="zIn" class="cb"><span>＋</span></div><div id="zOut" class="cb"><span>－</span></div>
  <div id="panEmo" class="panel pn"><button id="eWave" class="eb">👋<small>揮手 1</small></button><button id="eDance" class="eb">💃<small>跳舞 2</small></button><button id="eLaugh" class="eb">😂<small>大笑 3</small></button><button id="eAngry" class="eb">😡<small>生氣 4</small></button></div>
@@ -222,7 +222,7 @@ function buildChar(L,dept){
  return P;
 }
 /* ===== 動作：每個狀態一種大幅度、看得出在做什麼的動畫 ===== */
-const ACT_DUR={punch:.5,getup:.55,drink:2.2,wave:1.6,laugh:1.5,angry:1.5,dance:3.2};
+const ACT_DUR={punch:.5,getup:.55,drink:2.2,wave:1.6,laugh:1.5,angry:1.5,dance:8};
 function poseChar(P,st,t0,now){
  const T=now-t0,{rig,torso,headG,legL,legR,armL,armR}=P;
  rig.position.set(0,0,0);rig.rotation.set(0,0,0);torso.scale.set(1,1,1);torso.rotation.set(0,0,0);headG.rotation.set(0,0,0);
@@ -239,7 +239,12 @@ function poseChar(P,st,t0,now){
    armL.rotation.x=armR.rotation.x=-.9;
    if(st==='work'){const j=Math.sin(now*22);armL.rotation.x=-1.25+j*.16;armR.rotation.x=-1.25-j*.16;headG.rotation.x=.18+Math.sin(now*3)*.04;torso.rotation.x=.12}else if(st==='slack'){P.pad.visible=true;armL.rotation.x=-1.25;armR.rotation.x=-1.25;headG.rotation.x=.45;torso.rotation.x=.18;headG.rotation.z=Math.sin(now*9)*.07;rig.position.x=Math.sin(now*28)*.012}else headG.rotation.y=Math.sin(now*.8)*.25;break}
   case 'wave':armR.rotation.z=2.7+Math.sin(now*14)*.35;armR.rotation.x=0;headG.rotation.z=.12;rig.position.y=Math.abs(Math.sin(now*7))*.04;break;
-  case 'dance':{const b=now*9;rig.position.y=Math.abs(Math.sin(b))*.22;rig.rotation.z=Math.sin(b)*.14;rig.rotation.y=Math.sin(b*.5)*.7;armL.rotation.z=-(2.5+Math.sin(b)*.5);armR.rotation.z=2.5+Math.sin(b+Math.PI)*.5;legL.rotation.x=Math.sin(b)*.5;legR.rotation.x=-Math.sin(b)*.5;headG.rotation.z=Math.sin(b)*.2;break}
+  case 'dance':{const t=now-t0,ph=Math.floor(t/2)%4,b=now*9;rig.position.y=Math.abs(Math.sin(b))*.22;rig.rotation.z=Math.sin(b)*.14;headG.rotation.z=Math.sin(b)*.2;
+   if(ph===0){rig.rotation.y=Math.sin(b*.5)*.7;armL.rotation.z=-(2.5+Math.sin(b)*.5);armR.rotation.z=2.5+Math.sin(b+Math.PI)*.5;legL.rotation.x=Math.sin(b)*.5;legR.rotation.x=-Math.sin(b)*.5}
+   else if(ph===1){rig.rotation.y=now*6;armL.rotation.z=-2.8;armR.rotation.z=2.8;legL.rotation.x=Math.sin(b)*.3;legR.rotation.x=-Math.sin(b)*.3}
+   else if(ph===2){rig.rotation.y=0;rig.position.x=Math.sin(b*.5)*.25;armR.rotation.z=2.9;armR.rotation.x=0;armL.rotation.z=-.3+Math.sin(b*2)*.2;legL.rotation.z=Math.sin(b)*.35;legR.rotation.z=Math.sin(b)*.35}
+   else{rig.rotation.y=Math.sin(b*.4)*.4;armL.rotation.z=-(1.6+Math.sin(b*2)*.9);armR.rotation.z=1.6+Math.sin(b*2+1)*.9;armL.rotation.x=Math.sin(b*2)*.6;armR.rotation.x=-Math.sin(b*2)*.6;legL.rotation.x=Math.sin(b*2)*.6;legR.rotation.x=-Math.sin(b*2)*.6}
+   break}
   case 'drink':{const f=k(T/.5);armR.rotation.x=-2.3*f;armR.rotation.z=.2;P.cup.visible=true;headG.rotation.x=-.2*Math.sin(Math.max(0,T-.5)*3)*f;rig.position.y=Math.abs(Math.sin(now*3))*.01;break}
   case 'laugh':{rig.position.y=Math.abs(Math.sin(now*14))*.12;torso.rotation.x=-.25;headG.rotation.x=-.35;armL.rotation.x=armR.rotation.x=-.6;break}
   case 'angry':{rig.position.x=Math.sin(now*45)*.05;armL.rotation.x=-.8;armR.rotation.x=-.8;armL.rotation.z=-.4;armR.rotation.z=.4;headG.rotation.x=.25;rig.position.y=Math.abs(Math.sin(now*12))*.05;break}
@@ -861,7 +866,7 @@ function closeChat(){$('chatBox').style.display='none';$('chatIn').value='';$('c
 function sendChat(){const t=$('chatIn').value.trim();closeChat();if(!t||ME.id<0)return;sendHost({t:'chat',m:t});if(Object.keys(PL).length>1&&cdOk('chatsoc',6)){gain({social:8});dailyAdd('social')}}
 function bind(id,fn){const e=$(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();AC();fn(ev)})}
 addEventListener('keydown',e=>{if(typing()){if(e.code==='Enter')sendChat();else if(e.code==='Escape')closeChat();return}K[e.code]=1;if(!gameOn)return;
- switch(e.code){case 'Space':case 'KeyJ':e.preventDefault();punch();break;case 'KeyE':if(S.act)S.act.fn();break;case 'KeyF':slackToggle();break;case 'KeyQ':togglePanel('panEmo');break;case 'Enter':e.preventDefault();openChat();break;case 'KeyT':togglePanel('panTasks');break;case 'KeyR':togglePanel('panRel');break;
+ switch(e.code){case 'Space':case 'KeyJ':e.preventDefault();punch();break;case 'KeyE':if(S.act)S.act.fn();break;case 'KeyF':slackToggle();break;case 'KeyQ':togglePanel('panEmo');break;case 'KeyG':emote('dance');break;case 'Enter':e.preventDefault();openChat();break;case 'KeyT':togglePanel('panTasks');break;case 'KeyR':togglePanel('panRel');break;
   case 'Digit1':emote('wave');break;case 'Digit2':emote('dance');break;case 'Digit3':emote('laugh');break;case 'Digit4':emote('angry');break;case 'Equal':zoom=clamp(zoom-.1,.7,1.5);break;case 'Minus':zoom=clamp(zoom+.1,.7,1.5);break;case 'Escape':closePanels();break}});
 addEventListener('keyup',e=>{delete K[e.code]});addEventListener('blur',()=>{for(const k in K)delete K[k]});
 addEventListener('wheel',e=>{if(gameOn)zoom=clamp(zoom+Math.sign(e.deltaY)*.08,.7,1.5)},{passive:true});
@@ -872,7 +877,7 @@ function initJoy(){const z=$('joy'),kn=$('knob');let cx=0,cy=0;const R=58;
 function bindAll(){initJoy();
  bind('bPun',()=>punch());bind('bAct',()=>{if(S.act)S.act.fn()});bind('bSlack',()=>slackToggle());bind('bEmo',()=>togglePanel('panEmo'));bind('bChat',()=>openChat());bind('bTask',()=>togglePanel('panTasks'));bind('bRel',()=>togglePanel('panRel'));bind('bSet',()=>togglePanel('panSet'));
  bind('zIn',()=>{zoom=clamp(zoom-.1,.7,1.5)});bind('zOut',()=>{zoom=clamp(zoom+.1,.7,1.5)});
- [['eWave','wave'],['eDance','dance'],['eLaugh','laugh'],['eAngry','angry']].forEach(([i,s])=>bind(i,()=>emote(s)));
+ [['eWave','wave'],['eDance','dance'],['eLaugh','laugh'],['eAngry','angry']].forEach(([i,s])=>bind(i,()=>emote(s)));bind('bDance',()=>emote('dance'));
  $('chatSend').onclick=sendChat;$('bEnter').onclick=enterOffice;$('bLogin').onclick=()=>doAuth('in');$('bReg').onclick=()=>doAuth('reg');
  $('bGuest').onclick=()=>{AUTH.guest=true;SAVE_KEY='office_profile_v1';loadLocal();showCreator()};
  $('uPass').addEventListener('keydown',e=>{if(e.code==='Enter')doAuth('in')});
