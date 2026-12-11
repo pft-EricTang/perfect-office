@@ -802,9 +802,9 @@ function checkIn(){const d=new Date(),pad=n=>String(n).padStart(2,'0'),today=d.g
  const coin=20+Math.min(PROF.streak,7)*5+(d.getHours()<9?10:0),flavor=d.getHours()<9?'早鳥加碼 +$10':d.getHours()>=10?'遲到了…但我不說':'準時上班';
  gain({coin,xp:5,imp:d.getHours()<10?1:0});if(PROF.streak%7===0)setTimeout(()=>{gain({coin:150,txt:'🔥 連續打卡 '+PROF.streak+' 天！週獎勵 +$150'});snd('fanfare')},1800);banner('✅ 打卡成功 '+hm,'連續 '+PROF.streak+' 天・'+flavor+'・+$'+coin,5200,'gold');setTimeout(()=>{if(ME.grp)floatEmoji(ME.x,4.5,ME.z,'🔥',2.6,1.8)},300)}
 function doorTick(dt,now){const D=WORLD.door;let near=false;for(const id in PL){const a=PL[id];if(a===ME)continue;if(Math.hypot(a.x-D.x,a.z-D.z)<2.6)near=true}
- const meOk=Math.hypot(ME.x-D.x,ME.z-D.z)<2.8&&(ME.z<OFFZ-.2||ME.passUntil>now);D.col.x0=meOk?1e4:-1.8;D.col.x1=meOk?1e4+1:1.8;
+ if(ME.z<OFFZ-.2)ME.lastInside=now;const meOk=Math.hypot(ME.x-D.x,ME.z-D.z)<2.8&&(ME.z<OFFZ-.2||ME.passUntil>now||now-(ME.lastInside||-99)<3.5);D.col.x0=meOk?1e4:-1.8;D.col.x1=meOk?1e4+1:1.8;
  const want=(near||meOk)?1:0;if(want&&!D.wasOpen)snd('door',D.x,D.z);D.wasOpen=want;D.open+=(want-D.open)*Math.min(1,dt*6);D.pL.position.x=-.9-D.open*1.75;D.pR.position.x=.9+D.open*1.75;
- if(ME.z>OFFZ&&ME.passUntil<=now&&!ME.scanning&&!ME.seat&&ME.st!=='down'){const K2=WORLD.kiosk;if(Math.hypot(ME.x-K2.x,ME.z-K2.z)<2.0)startScan(now)}
+ if(ME.z>OFFZ&&ME.passUntil<=now&&!ME.scanning&&!ME.seat&&ME.st!=='down'&&now-(ME.lastInside||-99)>4){const K2=WORLD.kiosk;if(Math.hypot(ME.x-K2.x,ME.z-K2.z)<2.0)startScan(now)}
  WORLD.elev.forEach(e=>{e.open+=(e.tgt-e.open)*Math.min(1,dt*3);e.dl.position.z=e.z-.35-.7*e.open;e.dr.position.z=e.z+.35+.7*e.open})}
 function payday(){const mult=(.8+PROF.imp*.004)*(1+.08*rankOf(PROF.xp)),pay=Math.round(S.pend*mult);PROF.day++;S.lastDay=dayNo();
  if(pay>0){PROF.coins+=pay;$('pdBody').innerHTML='Day '+(PROF.day-1)+' 結算<br>薪水 <b>$'+S.pend+'</b> × 印象職等加成 <b>'+mult.toFixed(2)+'</b><br><span class="big">+$'+pay+'</span>';$('payday').className='show';setTimeout(()=>$('payday').className='',6000);snd('fanfare')}else toast('今天下班了，但沒有賺到薪水⋯');
