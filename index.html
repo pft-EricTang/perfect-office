@@ -1215,6 +1215,33 @@ arStart=function(id){_arStart(id);const g=AR.g;if(!g)return;g._intro=3.2;const d
  if(g.key){const ok=g.key;g.key=function(k){if(g._intro>0)return;ok(k)}}
  if(!g._introClick){const oc=g.click;g.click=function(x,y){if(g._intro>0){g._intro=0;return}oc&&oc(x,y)}}};
 AR.cv.addEventListener('pointermove',e=>{const r=AR.cv.getBoundingClientRect();AR.mx=(e.clientX-r.left)*640/r.width;AR.my=(e.clientY-r.top)*400/r.height});
+/* ===== 劇情對話＋角色造型（全為原創角色） ===== */
+function arSay(g,who,text){g._dl={who,text,t:3.4}}
+function arPerson(c,x,y,s,o){o=o||{};c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=o.body||'#3a5a8a';c.fillRect(-14,0,28,34);c.fillStyle=o.legs||'#222';c.fillRect(-12,34,10,16);c.fillRect(2,34,10,16);
+ c.fillStyle='#ffd2a8';c.beginPath();c.arc(0,-8,14,0,7);c.fill();c.fillStyle=o.hair||'#222';c.beginPath();c.arc(0,-12,14,Math.PI,0);c.fill();if(o.long){c.fillRect(-15,-12,6,30)}if(o.pony){c.fillRect(10,-14,8,22)}
+ if(o.cap){c.fillStyle=o.cap;c.fillRect(-14,-18,28,6);c.fillRect(2,-14,18,4)}if(o.shades){c.fillStyle='#111';c.fillRect(-10,-10,20,6)}else{c.fillStyle='#222';c.fillRect(-6,-9,3,3);c.fillRect(4,-9,3,3)}
+ if(o.glasses){c.strokeStyle='#222';c.lineWidth=1.5;c.strokeRect(-9,-12,8,7);c.strokeRect(2,-12,8,7)}c.restore()}
+const ARWHO={race:'阿飆',zomb:'老周',star:'Linda',rpg:'雲十三',fog:'小林'};
+const ARTHEME={race:'#ff3df0',zomb:'#8a1c1c',star:'#e85d9a',rpg:'#4a6fd8',fog:'#667'};
+const ARSTORYF={
+ race(g,t){if(g._st===undefined)g._st=0;const L=[[1.5,'阿飆','油門踩到底，今晚不能被抓到！'],[9,'無線電','兩台警車咬上來了，往港口開！'],[20,'阿飆','快到了…再撐一下'],[34,'無線電','直升機出動！小心上空'],[42,'阿飆','港口就在前面！']];if(L[g._st]&&g.t>=L[g._st][0]){arSay(g,L[g._st][1],L[g._st][2]);g._st++}},
+ zomb(g,t){const k=g.kill;g._st=g._st||{};const once=(key,cond,w,s)=>{if(cond&&!g._st[key]){g._st[key]=1;arSay(g,w,s)}};once('a',g.t>1.5,'老周','這不是演習…大家怎麼都變殭屍了？');once('b',k>=3,'老周','他們連下班後都要追著我加班！');once('c',g.t>18,'對講機','天快亮了，再撐一下！');once('d',g.hp<=2,'老周','快守不住了…');once('e',g.t>34,'老周','聽到雞叫了，天要亮了！')},
+ star(g,t){g._st=g._st||{};const once=(key,cond,s)=>{if(cond&&!g._st[key]){g._st[key]=1;arSay(g,'Linda',s)}};once('a',g.n===0&&performance.now()>0,'你只有 4 週，先從練歌開始吧！');once('b',g.w>=2,'不錯喔！保持這個節奏～');once('c',g.w>=3,'選秀快到了，注意體力！');once('d',g.w>=4,'最後一週，衝刺！');once('e',g.e<30,'你看起來很累，要不要休息一下？')},
+ rpg(g,t){g._st=g._st||{};const once=(key,cond,w,s)=>{if(cond&&!g._st[key]){g._st[key]=1;arSay(g,w,s)}};once('a',true,'山魈','嘎！此山是我開，留下買路財！');once('b',g.eh<70,'山魈','你有兩下子！');once('c',g.charge,'山魈','（蓄力中…）');g._st.c=g.charge?g._st.c:0;once('d',g.hp<35,'雲十三','不能倒在這裡…');once('e',g.eh<30,'山魈','我…我讓路就是了！')},
+ fog(g,t){g._st=g._st||{};const near=Math.abs(g.mon[0]-g.px)+Math.abs(g.mon[1]-g.py);const once=(key,cond,w,s)=>{if(cond&&!g._st[key]){g._st[key]=1;arSay(g,w,s)}};once('a',g.t>1,'小林','這霧…好濃。');once('k',g.hasKey,'小林','鑰匙！出口在右下角。');once('n',near<=4,'收音機','沙…它…在…你…後…面…');once('t',g.t>50,'小林','不能再拖了…')}};
+const AREPI={race:[/甩掉/,'你把現金送到了港口。天亮時，霓虹熄了，你的名字傳遍整條海岸。'],zomb:[/撐到/,'陽光照進老宅，殭屍們一個個倒下，變回只想下班的同事。'],star:[/出道|簽約|練習生/,'聚光燈亮起，Linda 在台下比出大拇指：「這只是開始。」'],rpg:[/收服/,'山魈乖乖讓路，雲十三收劍入鞘，繼續他的旅程。'],fog:[/逃出/,'鐵門開啟，霧慢慢散去。小鎮在身後安靜下來，收音機也停了。']};
+const _arStart2=arStart;
+arStart=function(id){_arStart2(id);const g=AR.g;if(!g)return;g._dl=null;const dr=g.draw,up=g.update;
+ g.update=function(dt){up(dt);if(g._intro>0||g.over)return;try{ARSTORYF[id](g,dt)}catch(e){}if(g._dl){g._dl.t-=dt;if(g._dl.t<=0)g._dl=null}};
+ g.draw=function(c){dr(c);if(g._intro>0)return;
+  if(id==='race'){const x=g.x||320;c.fillStyle='#ff4f9a';c.fillRect(x-22,296,44,68);c.fillStyle='#ffd23a';c.fillRect(x-18,300,36,5);c.fillStyle='#222';c.fillRect(x-16,326,32,12);arPerson(c,x,320,.45,{body:'#35e6ff',hair:'#ff3df0',shades:true})}
+  if(id==='zomb'){arPerson(c,320,318,.9,{body:'#3a5a8a',hair:'#222',cap:'#1c2a44',glasses:false});c.fillStyle='#ccc';c.fillRect(334,326,26,6);if(g.flash>0){c.fillStyle='#ffe9a0';c.beginPath();c.arc(362,329,10,0,7);c.fill()}}
+  if(id==='rpg'){c.fillStyle='#232a3a';c.fillRect(110,140,100,95);arPerson(c,153,150,1.15,{body:'#e8f0ff',hair:'#222',pony:true,legs:'#4a6fd8'});c.fillStyle='#cfe8ff';c.fillRect(176,168,5,48);c.fillStyle='#8a5a2b';c.fillRect(174,214,9,8);
+   c.fillStyle='#5a3a22';c.beginPath();c.arc(470,170,54,0,7);c.fill();c.fillStyle='#c9a37a';c.beginPath();c.arc(470,185,32,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(452,160,9,0,7);c.arc(488,160,9,0,7);c.fill();c.fillStyle='#b22';c.fillRect(449,158,6,6);c.fillRect(485,158,6,6);c.fillStyle='#fff';c.beginPath();c.moveTo(452,196);c.lineTo(458,212);c.lineTo(464,196);c.moveTo(476,196);c.lineTo(482,212);c.lineTo(488,196);c.fill()}
+  if(id==='fog'){c.save();c.translate(14,2);const C=36;c.fillStyle='#4a90d9';c.fillRect(g.px*C+10,g.py*C+8,16,18);c.fillStyle='#ffd2a8';c.beginPath();c.arc(g.px*C+18,g.py*C+8,7,0,7);c.fill();c.fillStyle='#ffe9a0';c.fillRect(g.px*C+26,g.py*C+16,6,3);c.restore()}
+  if(g._dl){const d=g._dl;let bx=30,by=id==='race'||id==='star'?330:46,bw=580;if(id==='rpg'){bx=205;by=196;bw=200}c.fillStyle='rgba(0,0,0,.78)';c.fillRect(bx,by,bw,52);c.fillStyle=ARTHEME[id];c.fillRect(bx,by,6,52);c.fillStyle='#ffd23a';c.font='bold 15px system-ui,"Noto Sans TC"';c.textAlign='left';c.fillText(d.who+'：',bx+14,by+20);c.fillStyle='#fff';c.font='15px system-ui,"Noto Sans TC"';c.fillText(d.text.slice(0,id==='rpg'?11:36),bx+14,by+40);if(id==='rpg'&&d.text.length>11)c.fillText(d.text.slice(11,22),bx+14,by+56)}
+  if(g.over&&!g._epi){const e=AREPI[id];g._epi=(e[0].test(g.msg||'')?e[1]:'')}
+  if(g.over&&g._epi){c.fillStyle='#ddd';c.font='16px system-ui,"Noto Sans TC"';c.textAlign='center';const s=g._epi;c.fillText(s.slice(0,30),320,300);c.fillText(s.slice(30),320,324)}}};
 
 /* ===== 角色創建（3D 預覽）、帳號登入畫面、輸入綁定、開機 ===== */
 const prev={on:false,g:null,act:null};let CR={look:null,dept:'mc',name:''};
