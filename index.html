@@ -68,7 +68,7 @@ body.touch #joy{display:block}body.touch #chatlog{bottom:220px}
 <div id="creator" class="screen"><h2 id="cTitle" class="pn" style="padding:8px 22px;border-radius:18px">創造你的角色</h2>
  <div class="wrap card"><div id="cLeft"><canvas id="cvPrev"></canvas><div class="sub" style="margin:0;text-align:center">點一下角色看動作 · <span id="cAcc"></span></div>
   <div style="display:flex;gap:8px;align-items:center"><input id="cName" class="inp" placeholder="角色名字（8 字內）" maxlength="8"><button id="nameRand" class="btn gray" style="height:60px;padding:0 14px">🎲</button></div>
-  <button id="bEnter" class="btn" style="width:100%">進入辦公室</button><button id="cCancel" class="btn gray" style="width:100%;height:48px;font-size:18px;display:none">取消</button></div>
+  <button id="bEnter" class="btn" style="width:100%">進入辦公室</button><button id="cCancel" class="btn gray" style="width:100%;height:56px;font-size:19px">← 返回</button></div>
   <div id="cRight"><div id="opts"></div></div></div></div>
 <div id="hud">
  <div id="prof" class="pn"><div id="pNm"></div><div id="pRank"></div><div class="xp"><i id="xpB"></i></div><div id="pLine"><span id="pCoin"></span><span id="pImp"></span></div></div>
@@ -838,7 +838,7 @@ function renderCreator(){const o=$('opts');o.innerHTML='';const L=CR.look,human=
  o.appendChild(optRow('服裝',OUTFITS.map(f=>({v:f[0],html:f[1]})),L.outfit,v=>{L.outfit=v;renderCreator();rebuildPrev()}));
  o.appendChild(optRow(human?'膚色':'毛色',(human?SKINS:FURS).map(c=>({v:c,color:c})),L.skin,v=>{L.skin=v;renderCreator();rebuildPrev()},'sws'))}
 function showCreator(){CR={look:JSON.parse(JSON.stringify(PROF.look)),dept:PROF.dept,name:PROF.name};$('auth').style.display='none';$('creator').style.display='flex';$('cName').value=CR.name;
- $('cCancel').style.display=gameOn?'block':'none';$('cTitle').textContent=PROF.made?(gameOn?'編輯角色':'歡迎回來，'+PROF.name+'！'):'創造你的角色';$('bEnter').textContent=gameOn?'💾 儲存':(PROF.made?'🚪 進入辦公室':'✅ 完成，進入辦公室');
+ $('cCancel').style.display='block';$('cCancel').textContent=gameOn?'取消':(AUTH.user?'← 登出，回登入畫面':'← 返回登入畫面');$('cTitle').textContent=PROF.made?(gameOn?'編輯角色':'歡迎回來，'+PROF.name+'！'):'創造你的角色';$('bEnter').textContent=gameOn?'💾 儲存':(PROF.made?'🚪 進入辦公室':'✅ 完成，進入辦公室');
  $('cAcc').textContent=AUTH.user?'👤 已登入：'+((AUTH.user.user_metadata&&AUTH.user.user_metadata.uname)||''):'訪客模式（進度只存在這台裝置）';renderCreator();rebuildPrev();prev.on=true}
 function enterOffice(){const nm=$('cName').value.trim().slice(0,8);if(!nm){$('cName').focus();toast('請先幫角色取個名字');return}CR.name=nm;
  PROF.name=nm;PROF.look=CR.look;PROF.dept=CR.dept;PROF.made=true;
@@ -877,7 +877,7 @@ function bindAll(){initJoy();
  $('bGuest').onclick=()=>{AUTH.guest=true;SAVE_KEY='office_profile_v1';loadLocal();showCreator()};
  $('uPass').addEventListener('keydown',e=>{if(e.code==='Enter')doAuth('in')});
  $('tSfx').onclick=()=>{setSfx(!SND.sfx);$('tSfx').textContent=SND.sfx?'🔊 音效：開':'🔇 音效：關';if(SND.sfx)snd('click')};$('tBgm').onclick=()=>{setBgm(!SND.bgm);$('tBgm').textContent=SND.bgm?'🎵 音樂：開':'🎵 音樂：關'};
- $('tEdit').onclick=()=>{closePanels();showCreator()};const doOut=()=>{if(!confirm('要登出並離開辦公室嗎？進度會先存好。'))return;saveProf();cloudFlush(true).then(()=>{if(AUTH.user)authOut();else location.reload()})};$('tOut').onclick=doOut;$('bOut').onclick=doOut;$('cCancel').onclick=()=>{$('creator').style.display='none';prev.on=false};
+ $('tEdit').onclick=()=>{closePanels();showCreator()};const doOut=()=>{if(!confirm('要登出並離開辦公室嗎？進度會先存好。'))return;saveProf();cloudFlush(true).then(()=>{if(AUTH.user)authOut();else location.reload()})};$('tOut').onclick=doOut;$('bOut').onclick=doOut;$('cCancel').onclick=()=>{if(gameOn){$('creator').style.display='none';prev.on=false}else if(AUTH.user)authOut();else location.reload()};
  $('tSfx').textContent=SND.sfx?'🔊 音效：開':'🔇 音效：關';$('tBgm').textContent=SND.bgm?'🎵 音樂：開':'🎵 音樂：關';$('pdOk').onclick=()=>{$('payday').className=''};$('retry').onclick=()=>location.reload();
  const nr=$('nameRand');nr.onclick=()=>{const A=['小橘','阿寶','布丁','麻糬','小雨','阿狗','奶茶','可可','拿鐵','小麥'];$('cName').value=A[Math.random()*A.length|0]}}
 addEventListener('pagehide',()=>{if(gameOn){saveProf();cloudFlush(true);try{peer&&peer.destroy()}catch(e){}}});
